@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE 3101 Convolution Explorer</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#142947;--muted:#53657b;--border:#d7e0ea;--blue:#155bd5;--orange:#db5907;--green:#007c72;--red:#d62645}
+body{margin:0;background:#f1f5fa;color:var(--ink);font:16px/1.4 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1540px;margin:auto;padding:0 3vw 20px}
+header,.row,.brand,.legend,button,.controls{display:flex;align-items:center;gap:12px}
+header,.row{justify-content:space-between}
+header{height:clamp(86px,12vh,130px)}
+.logo{background:#143765;color:white;width:50px;border-radius:13px;padding:7px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(24px,2.2vw,36px);letter-spacing:-.045em;line-height:1.16}
+.eyebrow{font-size:12px;font-weight:750;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+.brand .eyebrow{color:var(--blue);margin-bottom:3px}
+.math{font:italic 23px Georgia,serif}
+.integral{display:inline-block;vertical-align:middle;line-height:.81;font-size:38px;margin:0 18px 0 4px;position:relative}
+.integral span{position:absolute;left:17px;font:14px Georgia;top:-6px}
+.integral span+span{top:auto;bottom:-7px;left:10px}
+.layout{display:grid;grid-template-columns:clamp(285px,24vw,350px) minmax(0,1fr);gap:18px}
+aside,article{display:flex;flex-direction:column;gap:16px;min-width:0}
+section{background:white;border:1px solid var(--border);border-radius:16px;box-shadow:0 3px 6px #183d6d06;padding:19px}
+button{font:inherit;font-size:15px;font-weight:600;background:white;border:1px solid var(--border);color:inherit;border-radius:9px;cursor:pointer;justify-content:center;padding:9px 12px}
+button:hover{background:#f0f5fe;border-color:#95b9ee}
+:focus-visible{outline:3px solid #5298eb;outline-offset:3px}
+#pairs{display:grid;gap:9px;margin:14px 0 16px}
+#pairs button{justify-content:flex-start;min-height:clamp(55px,7.5vh,78px);text-align:left;line-height:1.3;gap:11px;padding:8px 10px}
+#pairs svg{width:56px;flex:none}
+#pairs button[aria-pressed=true]{color:#104eb9;background:#edf5ff;border-color:var(--blue);box-shadow:inset 0 0 0 1px var(--blue)}
+#pairs small{display:block;color:var(--muted);font-weight:450;font-size:13px;margin-top:3px}
+#swap{width:100%;background:#f5f7fb}
+#swap:hover{background:#e5eefb}
+#swap[aria-pressed=true]{color:var(--blue);border-color:currentColor}
+.info{flex:1;display:flex;flex-direction:column}
+dl{margin:12px 0 18px}
+dl div{display:flex;justify-content:space-between;padding:8px 0;font-size:15px}
+dl div+div{border-top:1px solid #e7edf3}
+dd{font-weight:700;margin:0}
+.area{background:#e3f6f2;color:#00665f;border-radius:11px;padding:14px;margin-top:auto}
+.area strong{display:block;font-size:30px;line-height:1.3;letter-spacing:-.03em}
+.area span{font-size:14px;font-weight:650}
+.chart{flex:1;display:flex;flex-direction:column;padding:17px 20px 10px}
+h2{display:flex;align-items:center;font-size:18px;gap:9px;letter-spacing:-.025em}
+.badge{font-size:14px;background:#eaf0f8;color:#31517a;border-radius:7px;padding:4px 9px}
+.legend{font-size:15px;gap:18px;flex-wrap:wrap}
+.legend span{display:flex;align-items:center;gap:7px}
+.legend span:before{content:"";width:21px;height:4px;background:var(--c);border-radius:4px}
+.legend .fill:before{background:#8dded0;border:1px solid var(--green);height:12px;width:16px;border-radius:3px}
+.legend .dot:before{height:10px;width:10px;background:var(--red);border-radius:100%}
+.plot{position:relative;flex:1;min-height:clamp(170px,calc(42vh - 128px),410px)}
+canvas{position:absolute;width:100%;height:100%;inset:0}
+#output{touch-action:pan-y;cursor:crosshair}
+.controls{padding:18px 20px;gap:16px}
+#play{width:106px;background:var(--blue);color:white;border:0;height:44px}
+#play:hover{background:#1149ac}
+#reset{padding:10px}
+.track{flex:1;min-width:0;position:relative;padding-bottom:14px}
+input{width:100%;margin:0;accent-color:var(--blue);cursor:pointer;height:24px;display:block}
+.ends{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;position:absolute;width:100%;bottom:-4px}
+output{font-weight:700;font-size:19px;min-width:90px;text-align:center}
+#note{color:var(--muted);font-size:14px;margin:14px 2px 0}
+@media(max-height:800px) and (min-width:901px){
+section{padding:14px}.chart{padding:12px 16px 6px}.controls{padding:11px 16px}dl div{padding:5px 0}dl{margin:8px 0 12px}#pairs{margin:10px 0;gap:6px}.area{padding:10px}aside,article{gap:12px}}
+@media(max-width:1050px){.chart .row{align-items:flex-start;flex-direction:column;gap:6px}.legend{font-size:14px}}
+@media(max-width:900px){
+.layout{grid-template-columns:1fr;gap:12px}aside{display:contents}.info{order:3}#pairs{grid-template-columns:1fr 1fr;margin:8px 0}.plot{min-height:200px}article{gap:12px}section,.chart,.controls{padding:12px}.chart .row{flex-direction:row;align-items:center}.math{font-size:18px}.logo{width:42px}}
+@media(max-width:680px){
+header{height:auto;flex-direction:column;align-items:flex-start;padding:16px 0;gap:14px}.math{align-self:center;margin-bottom:5px}.chart .row{flex-direction:column;align-items:flex-start}.legend{gap:12px}#pairs button{font-size:14px;padding:7px;gap:5px;flex-direction:column;align-items:flex-start}#pairs small{font-size:12px}#pairs svg{width:45px}.controls{gap:8px;flex-wrap:wrap}.track{flex-basis:100%;order:4}output{margin-left:auto}.plot{min-height:165px}.controls{position:sticky;bottom:4px;box-shadow:0 3px 14px #14376520}}
+#hLabel:before{background:repeating-linear-gradient(to right,var(--orange) 0 8px,transparent 8px 12px)}
+@media(max-width:900px){#pairs button:last-child{grid-column:1/-1;flex-direction:row;align-items:center;justify-content:center}}
+@media(min-width:901px) and (max-height:850px){
+ #pairs button{min-height:46px;padding:5px 8px;font-size:14px}
+ #pairs small{margin-top:1px}
+ #pairs{gap:5px;margin:8px 0}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand">
+<svg class="logo" viewBox="0 0 40 40" aria-hidden="true"><path d="M2 21h7l5-14 8 26 5-19 4 7h7" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/></svg>
+<div><div class="eyebrow">ECE 3101 · Signals &amp; Systems</div><h1>Convolution Explorer</h1></div>
+</div>
+<div class="math">y(t) = <span class="integral">∫<span>∞</span><span>−∞</span></span><span id="formula"></span> dτ</div>
+</header>
+<div class="layout">
+<aside>
+<section>
+<div class="eyebrow">Signal pairs</div>
+<div id="pairs"></div>
+<button id="swap" aria-pressed="false"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 7h17l-4-4M21 17H4l4 4"/></svg><span id="swapText"></span></button>
+</section>
+<section class="info">
+<div class="eyebrow">Signal support</div>
+<dl>
+<div><dt>Input width T₁</dt><dd id="w1"></dd></div>
+<div><dt>Response width T₂</dt><dd id="w2"></dd></div>
+<div><dt>Output width T₁ + T₂</dt><dd id="total"></dd></div>
+</dl>
+<div class="area"><span>Overlap integral</span><strong id="value"></strong></div>
+</section>
+</aside>
+<article>
+<section class="chart">
+<div class="row"><h2><span class="badge">A</span>Integration in τ</h2><div class="legend"><span style="--c:var(--blue)" id="xLabel"></span><span style="--c:var(--orange)" id="hLabel"></span><span class="fill">Product</span></div></div>
+<div class="plot"><canvas id="inputs" role="img" aria-label="Signals and shaded product as functions of tau"></canvas></div>
+</section>
+<section class="chart">
+<div class="row"><h2><span class="badge">B</span>Convolution output</h2><div class="legend"><span style="--c:var(--green)">y(t)</span><span class="dot" id="current"></span></div></div>
+<div class="plot"><canvas id="output" role="img" aria-label="Convolution waveform and current value" title="Drag to change time"></canvas></div>
+</section>
+<section class="controls" aria-label="Time controls">
+<button id="play"></button>
+<button id="reset" title="Reset to the start" aria-label="Reset time to minus two"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7"/></svg></button>
+<div class="track"><input type="range" min="-2" max="8" step="0.05" value="0.75" id="time" aria-label="Time t"><div class="ends"><span>−2</span><span>8</span></div></div>
+<output for="time" id="clock"></output>
+</section>
+</article>
+</div>
+<p id="note"></p>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const blue='#155bd5', orange='#db5907', green='#007c72', red='#d62645';
+const pulse=(s,w)=>s>=0 && s<=w ? 1:0;
+const expTail=(s,k=1)=>s<0?0:Math.exp(-k*s);
+const box=s=>pulse(s,2);
+// Integrate one causal exponential over a shifted rectangular pulse.
+function response(t,w,k=1){
+  if(t<=0)return 0;
+  return Math.exp(-k*Math.max(0,t-w))*(-Math.expm1(-k*Math.min(t,w)))/k;
+}
+const dry=[[0,1],[1.2,.75]], echoes=[[0,1],[.55,.63],[1.05,.43],[1.95,.28],[2.65,.17]];
+const mix=(list,s,f)=>list.reduce((sum,[delay,gain])=>sum+gain*f(s-delay),0);
+const rampIntegral=s=>s<=-1?0:s<0?(s+1)**2/2:s<1?1-(1-s)**2/2:1;
+const presets=[
+ {name:'Two rectangles',sub:'Widths 2 and 1',w:[2,1],x:box,h:s=>pulse(s,1),
+ y:t=>Math.max(0,Math.min(t,2)-Math.max(0,t-1)),
+ icon:['M1 25H6V4H32V25H55','M1 28H22V9H37V28H55'],
+ note:'Both pulses have unit height. The overlap grows from t = 0 to 1, stays constant until t = 2, then shrinks to zero at t = 3.'},
+ {name:'Rectangle × exponential',sub:'Causal decay',w:[2,Infinity],x:box,h:s=>expTail(s),y:t=>response(t,2),
+ icon:['M1 25H6V4H32V25H55','M1 28H16V5Q23 27 55 28'],
+ note:'The response h(t) = exp(−t)u(t) extends indefinitely. After the input ends at t = 2, the output decays exponentially.'},
+ {name:'Room echoes',sub:'Double pulse × RIR',w:[1.45,Infinity],
+ x:s=>mix(dry,s,v=>pulse(v,.25)),h:s=>mix(echoes,s,v=>expTail(v,3)),
+ y:t=>mix(dry,t,v=>mix(echoes,v,z=>response(z,.25,3))),scale:.3,
+ icon:['M1 26H5V3H10V26H22V9H27V26H55','M1 29H14V6L23 28V12L34 28V18L45 28V23L55 29'],
+ note:'Two pulses of width 0.25 start at 0 and 1.2 with heights 1 and 0.75. The room impulse response sums five exponential tails with decay rate 3, delays 0, 0.55, 1.05, 1.95 and 2.65, and gains 1, 0.63, 0.43, 0.28 and 0.17. T₁ spans both pulses and their gap.'},
+ {name:'Causality',sub:'Causal × symmetric',w:[2,2],x:box,h:s=>Math.max(0,1-Math.abs(s)),y:t=>rampIntegral(t)-rampIntegral(t-2),
+ icon:['M1 25H21V4H48V25H55','M1 28H3L21 6L39 28H55'],
+ note:'The causal input spans [0, 2]. The symmetric triangle h(t) = max(1 − |t|, 0) spans [−1, 1]. The output starts at −1, before the input begins.'},
+ {name:'Two exponentials',sub:'e⁻ᵗu(t) × e⁻²ᵗu(t)',w:[Infinity,Infinity],
+ x:s=>expTail(s),h:s=>expTail(s,2),
+ // Evaluate the difference of exponentials accurately near zero.
+ y:t=>t<=0?0:Math.exp(-t)*(-Math.expm1(-t)),scale:.3,
+ icon:['M1 26H6V3C16 18 30 25 55 26','M1 29H6V3C11 23 20 29 55 29'],
+ note:'For t ≥ 0, the overlap runs from τ = 0 to τ = t. The output y(t) = (e⁻ᵗ − e⁻²ᵗ)u(t) peaks at y = 0.25 when t = ln 2 ≈ 0.693.'}
+];
+let index=0, swapped=false, playing=false, frame, start, initial;
+const slider=$('time');
+presets.forEach((p,i)=>{
+ const button=document.createElement('button');
+ button.innerHTML='<svg viewBox="0 0 56 32" fill="none" stroke-width="2.4" stroke-linejoin="round" aria-hidden="true"><path stroke="'+blue+'" d="'+p.icon[0]+'"/><path stroke="'+orange+'" d="'+p.icon[1]+'"/></svg><span>'+p.name+'<small>'+p.sub+'</small></span>';
+ button.onclick=()=>{index=i;configure()};
+ $('pairs').append(button);
+});
+function configure(){
+ const p=presets[index];
+ Array.from($('pairs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===index));
+ const [a,b]=p.w;
+ [a,b,a+b].forEach((n,i)=>$(['w1','w2','total'][i]).textContent=isFinite(n)?n:'∞');
+ $('note').textContent=p.note;
+ $('swap').setAttribute('aria-pressed',swapped);
+ $('swapText').textContent=swapped?'Flip and shift h':'Flip and shift x';
+ $('xLabel').textContent=swapped?'x(t − τ)':'x(τ)';
+ $('hLabel').textContent=swapped?'h(τ)':'h(t − τ)';
+ $('formula').textContent=swapped?'h(τ) x(t − τ)':'x(τ) h(t − τ)';
+ render();
+}
+function plot(canvas,t,p,upper){
+ const w=canvas.clientWidth,h=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ if(!w||!h)return;
+ const width=Math.round(w*dpr),height=Math.round(h*dpr);
+ if(canvas.width!==width||canvas.height!==height){canvas.width=width;canvas.height=height}
+ const c=canvas.getContext('2d');
+ c.setTransform(width/w,0,0,height/h,0,0);
+ c.clearRect(0,0,w,h);
+ const l=42,r=w-24,b=h-37,top=16;
+ const max=upper?1:(p.scale||1);
+ const X=s=>l+(s+2)*(r-l)/10,Y=v=>b-v*(b-top)/(1.24*max);
+ function line(x,y,u,v,color,size=1){
+  c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.strokeStyle=color;c.lineWidth=size;c.stroke();
+ }
+ c.font=(w<500?'12':'14')+'px system-ui';c.fillStyle='#4e617a';
+ c.textAlign='center';
+ for(let i=-2;i<=8;i++){
+  line(X(i),top,X(i),b,i===0?'#93a6bc':'#e1e8f0',i===0?1.5:1);
+  if(w>410||i%2===0)c.fillText(String(i).replace('-','−'),X(i),b+22);
+ }
+ c.textAlign='right';
+ const ticks=max===1?[0,.5,1]:[0,.1,.2,.3];
+ for(const v of ticks){
+  line(l,Y(v),r,Y(v),v?'#dce5ef':'#8296ae',v?1:1.5);
+  c.fillText(String(v),l-9,Y(v)+5);
+ }
+ c.font='italic bold 19px Georgia';c.fillStyle='#243d5d';c.fillText(upper?'τ':'t',w-3,b+5);
+ c.save();c.beginPath();c.rect(l-9,0,r-l+18,b+10);c.clip();
+ // Midpoint samples align discontinuities with every slider position.
+ const n=4000;
+ function trace(f,color,fill=false){
+  c.beginPath();
+  if(fill)c.moveTo(l,b);
+  let last;
+  for(let i=0;i<n;i++){
+   const s=-2+(i+.5)*10/n,v=f(s),x=X(s);
+   if(i && Math.abs(v-last)>.04)c.lineTo(X(-2+i*10/n),Y(last));
+   c.lineTo(x,Y(v));last=v;
+  }
+  if(fill){c.lineTo(r,b);c.closePath();c.fillStyle=color;c.fill()}
+  else{c.strokeStyle=color;c.lineWidth=3.4;c.lineJoin='round';c.stroke()}
+ }
+ if(upper){
+  const x=s=>p.x(swapped?t-s:s),h=s=>p.h(swapped?s:t-s);
+  trace(s=>x(s)*h(s),'rgba(0,175,147,.34)',true);
+  trace(x,blue);
+  // Dashes reveal the blue trace where the two curves coincide.
+  c.setLineDash([10,5]);trace(h,orange);c.setLineDash([]);
+  canvas.setAttribute('aria-label','At t = '+t+', '+$('xLabel').textContent+' in blue and '+$('hLabel').textContent+' in orange. Product area '+p.y(t).toFixed(4));
+ }else{
+  trace(p.y,green);
+  const x=X(t),y=Y(p.y(t));
+  c.setLineDash([5,5]);line(x,top,x,b,red,1.6);c.setLineDash([]);
+  c.beginPath();c.arc(x,y,7,0,2*Math.PI);c.fillStyle=red;c.fill();c.strokeStyle='white';c.lineWidth=2;c.stroke();
+  canvas.setAttribute('aria-label','Convolution output at time '+t+' is '+p.y(t).toFixed(4));
+ }
+ c.restore();
+}
+function render(){
+ const p=presets[index],t=Number(slider.value),v=p.y(t);
+ $('clock').textContent='t = '+t.toFixed(2);
+ $('value').textContent='y(t) = '+v.toFixed(4);
+ $('current').textContent='y('+t.toFixed(2)+') = '+v.toFixed(4);
+ plot($('inputs'),t,p,true);plot($('output'),t,p,false);
+}
+function setPlaying(on){
+ cancelAnimationFrame(frame);playing=on;
+ $('play').innerHTML='<svg width="15" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="'+(on?'M2 1h4v14H2ZM10 1h4v14h-4Z':'M2 1L15 8L2 15Z')+'"/></svg>'+(on?'Pause':'Play');
+ if(!on)return;
+ if(+slider.value>=8){slider.value=-2;render()}
+ start=performance.now();initial=+slider.value;
+ function tick(now){
+  const next=Math.min(8,initial+Math.floor(Math.max(0,now-start)/65)/20);
+  if(Math.abs(next-slider.value)>.001){slider.value=next;render()}
+  if(next>=8)setPlaying(false);else frame=requestAnimationFrame(tick);
+ }
+ frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>setPlaying(!playing);
+$('reset').onclick=()=>{setPlaying(false);slider.value=-2;render()};
+$('swap').onclick=()=>{swapped=!swapped;configure()};
+slider.oninput=()=>{setPlaying(false);render()};
+const out=$('output');
+function seek(e){
+ const bounds=out.getBoundingClientRect();
+ slider.value=-2+10*(e.clientX-bounds.left-42)/(bounds.width-66);
+ render();
+}
+out.onpointerdown=e=>{setPlaying(false);out.setPointerCapture(e.pointerId);seek(e)};
+out.onpointermove=e=>{if(out.hasPointerCapture(e.pointerId))seek(e)};
+window.addEventListener('resize',render);
+setPlaying(false);configure();
+</script>
+</body>
+</html>

@@ -1,0 +1,424 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE 3101 Characteristic Roots &amp; Stability Lab (v1)</title>
+<style>
+:root{--ink:#142b48;--muted:#506581;--blue:#155bce;--edge:#d5dfe9;--navy:#112740;--mint:#50ebce;--gold:#ffc268;--gap:clamp(12px,1.3vw,20px)}
+*{box-sizing:border-box}
+body{margin:0;background:#f1f5fa;color:var(--ink);font:16px/1.4 system-ui,-apple-system,"Segoe UI",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(95%,1510px);margin:auto;padding:clamp(14px,2.6vh,32px) 0}
+header,.line,.brand,button,.modes,.status,.toolbar,.key,.legend,.readout,.labels,.snaps{display:flex;align-items:center;gap:12px}
+header,.line,.toolbar,.labels,.readout{justify-content:space-between}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,2.25vw,34px);letter-spacing:-.043em;line-height:1.2}
+h2{font-size:clamp(18px,1.5vw,23px);letter-spacing:-.025em}
+.logo{width:52px;height:52px;flex:none;border-radius:14px;background:var(--navy);display:grid;place-items:center;color:var(--mint);font:italic bold 38px Georgia,serif;padding-right:3px}
+.kicker{font-size:12px;font-weight:750;letter-spacing:.12em;color:var(--blue);text-transform:uppercase;margin-bottom:3px}
+button{font:inherit;font-size:15px;font-weight:600;cursor:pointer;justify-content:center;color:var(--ink);background:white;border:1px solid var(--edge);border-radius:9px;min-height:42px;padding:8px 14px;gap:8px;transition:background .15s}
+button svg{width:21px;height:21px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.8;fill:none;flex:none}
+button:hover:enabled{background:#edf4ff;border-color:#97b4de}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid #438fff;outline-offset:3px}
+.status{margin:var(--gap) 0;border:1px solid var(--stroke);background:var(--bg);color:var(--text);border-radius:13px;padding:13px 19px;gap:15px;min-height:62px}
+.stable{--bg:#def6ec;--text:#065e48;--stroke:#9ddbc5;--signal:#008262}
+.marginal{--bg:#fff2cc;--text:#7c4a00;--stroke:#eaca71;--signal:#bc7300}
+.unstable{--bg:#ffe5e7;--text:#a1132b;--stroke:#f2a1ab;--signal:#d11d3c}
+.lamp{width:12px;height:12px;flex:none;border-radius:50%;background:var(--signal);box-shadow:0 0 0 5px var(--stroke);margin:0 4px}
+.unstable .lamp{animation:blink 1.3s ease-in-out infinite}
+.unstable #state{animation:alert 1.3s ease-in-out infinite}
+@keyframes blink{50%{box-shadow:0 0 0 9px #df164413;opacity:.48}}
+@keyframes alert{50%{color:#d61131}}
+@media(prefers-reduced-motion:reduce){.unstable .lamp,.unstable #state{animation:none}}
+#state{font-size:clamp(17px,1.55vw,23px);letter-spacing:-.02em;line-height:1.25}
+#reason{font-size:15px;font-weight:550;margin-left:auto;text-align:right}
+.toolbar{margin:0 0 var(--gap);flex-wrap:wrap;gap:10px}
+.modes,.snaps{gap:7px}
+.modes button[aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:white;box-shadow:0 2px 4px #124daa1c}
+.snaps button{color:#184d92}
+.grid{display:grid;grid-template-columns:minmax(0, .94fr) minmax(0,1.15fr);gap:var(--gap)}
+.panel{display:flex;flex-direction:column;background:white;border:1px solid var(--edge);border-radius:17px;box-shadow:0 3px 7px #122e5507;min-width:0;padding:clamp(14px,1.5vw,23px)}
+.dark{background:var(--navy);border-color:var(--navy);color:#f6fbff}
+.line{min-height:34px;flex-wrap:wrap;gap:6px}
+.legend{font-size:14px;gap:14px;font-weight:550;color:var(--muted)}
+.key{gap:6px}
+.key:before{content:'';width:12px;height:12px;border-radius:3px;background:#c4edda;border:1px solid #79bfa0}
+.key.rhp:before{background:#ffd5d7;border-color:#e99aa0}
+.dark .legend{color:#d8e5f3}
+.dark .key:before{height:0;border:0;border-top:3px solid var(--mint);width:19px;background:none;border-radius:0}
+.dark .key.env:before{border-top:2px dashed var(--gold)}
+[hidden]{display:none!important}
+.plot{height:clamp(290px,41vh,550px);position:relative;margin:6px 0;flex:1 0 auto}
+.plot svg{position:absolute;width:100%;height:100%;inset:0;overflow:visible;display:block;user-select:none;-webkit-user-select:none}
+#plane{touch-action:none;cursor:crosshair;-webkit-tap-highlight-color:transparent}
+#plane .handle{cursor:grab}
+#plane.dragging,#plane.dragging .handle{cursor:grabbing}
+#wave{cursor:crosshair;touch-action:pan-y}
+.readout{font-size:14px;color:var(--muted);min-height:32px;gap:8px;flex-wrap:wrap}
+#roots{font-weight:650;color:var(--blue);font-size:16px}
+.dark .readout{color:#c0d2e6}
+#sample{color:var(--mint);font-weight:600}
+.controls,.model{margin-top:13px;padding-top:14px;border-top:1px solid var(--edge);display:grid;gap:18px;grid-template-columns:1fr 1fr;min-height:91px}
+.model{border-color:#35506d;display:flex;flex-direction:column;gap:5px;justify-content:center}
+.model .kicker{color:#aac2de;font-size:11px}
+#equation{font:20px/1.3 Georgia,"Times New Roman",serif;overflow-wrap:anywhere}
+#transfer{font-size:14px;color:#c8d8eb}
+.labels{font-size:14px;font-weight:600;gap:5px}
+.labels output{font-size:16px;color:var(--blue);background:#edf4ff;border-radius:6px;padding:3px 7px}
+label{display:block;min-width:0}
+input[type=range]{width:100%;margin:5px 0 0;display:block;height:28px;cursor:pointer;accent-color:var(--blue)}
+input:disabled{opacity:.55;cursor:default}
+.prompt{margin-top:var(--gap);display:flex;gap:13px;align-items:flex-start;font-size:15px;line-height:1.5;color:#354e6c;padding:0 3px}
+.prompt strong{color:var(--ink);white-space:nowrap}
+footer{font-size:13px;color:var(--muted);margin-top:9px;padding:0 3px}
+@media(min-width:901px) and (max-height:800px){
+ main{padding-top:12px}.panel{padding:13px 17px}.status{min-height:52px;padding:9px 16px;margin:12px 0}.plot{height:clamp(249px,39vh,312px);margin:3px 0}.controls,.model{padding-top:10px;margin-top:7px;min-height:80px}.toolbar,.prompt{margin-bottom:10px}.logo{height:45px;width:45px;font-size:32px}}
+@media(max-width:1150px){button{padding:8px 10px;font-size:14px}.legend{gap:10px;font-size:13px}.grid{grid-template-columns:1fr 1.08fr}.labels{flex-wrap:wrap}.controls{gap:12px}#equation{font-size:18px}}
+@media(max-width:940px){.toolbar{justify-content:center}.modes,.snaps{flex:auto}.toolbar button{flex:auto}.grid{grid-template-columns:1fr 1fr}.status{padding:12px}.readout{font-size:13px}.controls{gap:8px}.labels{flex-direction:column;align-items:flex-start}.line{align-content:flex-start}.legend{font-size:12px}.panel{padding:12px}.plot{height:320px}#reason{font-size:14px}}
+@media(max-width:740px){
+ main{width:94%;padding:12px 0}.grid{grid-template-columns:1fr}.logo{display:none}.brand .kicker{font-size:10px}h1{font-size:21px}#reset{font-size:0;gap:0;min-width:42px}.status{display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.lamp{grid-row:1/3}#reason{text-align:left;margin:0;font-size:13px}.modes,.snaps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:5px}.snaps{grid-template-columns:1fr 1fr}.toolbar button{font-size:13px;line-height:1.25;padding:7px 4px}.modes button svg{display:none}.snaps svg{width:17px}.toolbar{gap:6px}.plot{height:clamp(245px,37vh,350px)}.dark .plot{height:240px}.controls,.model{padding-top:10px;margin-top:6px;min-height:0}.labels{flex-direction:row;align-items:center;font-size:13px}.labels output{font-size:14px}.prompt{display:block;font-size:14px}.prompt strong{display:block;margin-bottom:3px}.line{align-items:center}#roots{font-size:15px}.readout{min-height:24px}.controls{gap:16px}}
+@media(max-width:390px){.labels{flex-direction:column;align-items:flex-start}.legend{gap:7px}h2{font-size:17px}.snaps button{font-size:12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand"><div class="logo" aria-hidden="true">λ</div><div><div class="kicker">ECE 3101 · Signals &amp; Systems · v1</div><h1>Characteristic Roots &amp; Stability Lab</h1></div></div>
+ <button id="reset" aria-label="Reset lab" title="Reset lab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8.5 8.5 0 1 1 1.7 8M4 4v6h6"/></svg>Reset</button>
+</header>
+<div id="status" class="status stable" role="status" aria-live="polite" aria-atomic="true">
+ <i class="lamp"></i><strong id="state"></strong><span id="reason"></span>
+</div>
+<nav class="toolbar" aria-label="Root configuration">
+ <div class="modes" role="group" aria-label="Root type">
+  <button data-mode="pair"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M10 3l5 5m0-5-5 5m0 8 5 5m0-5-5 5"/></svg>Conjugate pair</button>
+  <button data-mode="real" title="Set the real roots to −3 and −1 for an overdamped response"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12h22M3 9l6 6m0-6-6 6m12-6 6 6m0-6-6 6"/></svg>Two real roots</button>
+  <button data-mode="double" title="Each imaginary-axis pole has multiplicity two"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1v22"/><circle cx="12" cy="6" r="4"/><circle cx="12" cy="18" r="4"/></svg>Repeated imaginary roots</button>
+ </div>
+ <div class="snaps">
+  <button id="imag"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v20M1 12h8l-3-3m3 3-3 3m17-3h-8l3-3m-3 3 3 3"/></svg>Snap to jω-axis</button>
+  <button id="real"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12h20M12 1v8L9 6m3 3 3-3m-3 17v-8l-3 3m3-3 3 3"/></svg>Snap to real axis</button>
+ </div>
+</nav>
+<div class="grid">
+ <section class="panel">
+  <div class="line"><h2>Root locations</h2><div class="legend"><span class="key">LHP</span><span class="key rhp">RHP</span></div></div>
+  <div class="plot"><svg id="plane" role="img" aria-label="Complex plane with movable roots"></svg></div>
+  <div class="readout"><span id="roots"></span><span id="hint"></span></div>
+  <div class="controls">
+   <label><span class="labels"><span id="label0"></span><output id="read0" for="r0"></output></span><input id="r0" type="range" step="0.05" min="-5" max="3"></label>
+   <label><span class="labels"><span id="label1"></span><output id="read1" for="r1"></output></span><input id="r1" type="range" step="0.05"></label>
+  </div>
+ </section>
+ <section class="panel dark">
+  <div class="line"><h2>Impulse response</h2><div class="legend"><span class="key">h(t)</span><span class="key env" id="env">Envelope</span></div></div>
+  <div class="plot"><svg id="wave" role="img" aria-label="Impulse response from zero to eight seconds"></svg></div>
+  <div class="readout"><span id="sample"></span><span>Time (s) · Auto-scaled amplitude</span></div>
+  <div class="model"><div class="kicker" id="order"></div><div id="equation"></div><div id="transfer"></div></div>
+ </section>
+</div>
+<div class="prompt"><strong>Explore</strong><p id="question"></p></div>
+<footer>Assume a causal, minimal, continuous-time LTI system. Each root is a pole of H(s). Real parts are in s⁻¹ and angular frequencies are in rad/s. A repeated pole is marked ×2. All responses are zero for t &lt; 0.</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id);
+const plane=el('plane'),wave=el('wave'),sliders=[el('r0'),el('r1')];
+const modes=Array.from(document.querySelectorAll('[data-mode]'));
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const snap=(x,a,b)=>clamp(Math.round(x*20)/20,a,b);
+const pretty=x=>String(x).replace(/-/g,'−');
+const fixed=x=>pretty(x.toFixed(2));
+const fmt=x=>pretty(Number(x.toPrecision(4)));
+const state={mode:'pair',sigma:-.6,omega:4.5,a:-3,b:-1,active:1};
+let drag=null,bounds,probe=null,geometry,redrawId=0;
+function roots(){
+ const {mode,sigma,omega,a,b}=state;
+ return mode==='real'?[[a,0],[b,0]]:[[sigma,omega],[sigma,-omega]];
+}
+function classify(){
+ const [[a,w],[b]]=roots(),alpha=Math.max(a,b);
+ if(alpha>0)return ['unstable','UNSTABLE!','Exponential growth · BIBO unstable'];
+ if(alpha<0)return ['stable','Asymptotically Stable & BIBO Stable','Dominant decay time constant τ = '+fmt(-1/alpha)+' s'];
+ if(state.mode==='double')return ['unstable','UNSTABLE!','Repeated imaginary poles · Linearly growing oscillations · BIBO unstable'];
+ if(a===0 && b===0 && w===0)return ['unstable','UNSTABLE!','Double pole at the origin · Ramp response · BIBO unstable'];
+ return ['marginal','Marginally Stable',(w?'Sustained oscillations':'Constant steady-state response')+' · BIBO Unstable'];
+}
+// The transfer function has unit numerator. Evaluate limiting cases explicitly.
+function responseModel(){
+ const {mode,sigma:s,omega:w,a,b}=state;
+ if(mode==='double'){
+  // For a real system, both nonzero conjugate poles must be repeated.
+  const k=1/(2*w**3);
+  return {
+   h:t=>{
+    const z=w*t;
+    return Math.abs(z)<.05?t**3/6*(1-z*z/10+z**4/280-z**6/15120):k*(Math.sin(z)-z*Math.cos(z));
+   },
+   env:t=>k*Math.hypot(1,w*t),
+   eq:'h(t) = [sin(ω<sub>d</sub>t) − ω<sub>d</sub>t cos(ω<sub>d</sub>t)] / (2ω<sub>d</sub>³)',
+   H:'H(s) = 1 / (s² + ω<sub>d</sub>²)²'
+  };
+ }
+ if(mode==='pair' && w>0){
+  return {h:t=>Math.exp(s*t)*Math.sin(w*t)/w,env:t=>Math.exp(s*t)/w,
+   eq:'h(t) = e<sup>σt</sup> sin(ω<sub>d</sub>t) / ω<sub>d</sub>',
+   H:'H(s) = 1 / [(s − σ)² + ω<sub>d</sub>²]'};
+ }
+ if(mode==='real' && a!==b){
+  const hi=Math.max(a,b),d=Math.abs(a-b);
+  return {h:t=>Math.exp(hi*t)*(-Math.expm1(-d*t))/d,
+   eq:'h(t) = (e<sup>λ₁t</sup> − e<sup>λ₂t</sup>) / (λ₁ − λ₂)',
+   H:'H(s) = 1 / [(s − λ₁)(s − λ₂)]'};
+ }
+ const r=mode==='real'?a:s;
+ return {h:t=>t*Math.exp(r*t),eq:r===0?'h(t) = t':'h(t) = t e<sup>λt</sup>',
+  H:r===0?'H(s) = 1 / s²':'H(s) = 1 / (s − λ)²'};
+}
+function question(){
+ const {mode,sigma,omega,a,b}=state;
+ if(mode==='double')return 'Switch to the conjugate pair at the same frequency. Why does doubling the pole multiplicity change a bounded oscillation into one with a growing envelope?';
+ if(mode==='real'){
+  if(a===b && a===0)return 'This second-order system has a double pole at the origin. Drag one root to the left. Why does the response approach a constant instead of growing linearly?';
+  if(a===b)return 'Drag one root to separate the two real roots, or select Two real roots for an overdamped example. How does the factor t arise as the roots approach each other?';
+  if(a===0||b===0)return 'Move the other root into the left half-plane. Why does the impulse response approach a nonzero constant when one simple pole remains at the origin?';
+  if(Math.max(a,b)>0)return 'Which root controls the long-term growth? Move both roots into the left half-plane and compare the response.';
+  return 'Move the slower pole toward the origin while keeping the faster pole fixed. How does the settling time of this overdamped system change?';
+ }
+ if(omega===0)return 'Both roots coincide on the real axis. Increase the imaginary part slightly. How does the response approach the repeated-root limit as the frequency tends to zero?';
+ if(sigma===0)return 'The impulse response is bounded. Is it absolutely integrable? What happens if a sinusoidal input drives the system at the pole frequency?';
+ if(sigma>0)return 'Keep the frequency fixed and move the roots across the imaginary axis. Where does the envelope change from growth to decay?';
+ return 'Drag either root toward the imaginary axis while keeping its height fixed. What changes in the decay time and the oscillation period?';
+}
+// SVG geometry uses CSS pixels so text and handles stay legible on small screens.
+const line=(x,y,u,v,color,width=1,dash='')=>'<line x1="'+x+'" y1="'+y+'" x2="'+u+'" y2="'+v+'" stroke="'+color+'" stroke-width="'+width+'" stroke-dasharray="'+(dash||'none')+'"/>';
+const text=(x,y,str,color,size=14,anchor='middle',weight=500)=>'<text x="'+x+'" y="'+y+'" fill="'+color+'" font-size="'+size+'" text-anchor="'+anchor+'" font-weight="'+weight+'">'+str+'</text>';
+const rect=(x,y,w,h,fill,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+fill+'" rx="'+r+'"/>';
+const circle=(x,y,r,fill,stroke='none',sw=1)=>'<circle cx="'+x+'" cy="'+y+'" r="'+r+'" fill="'+fill+'" stroke="'+stroke+'" stroke-width="'+sw+'"/>';
+function drawPlane(){
+ const W=plane.clientWidth,H=plane.clientHeight;
+ if(!W||!H)return;
+ const small=W<430,f=small?12:14,L=small?30:38,R=W-16,T=30,B=H-39;
+ const X=x=>L+(x+5)*(R-L)/8,Y=y=>T+(10-y)*(B-T)/20;
+ bounds={L,R,T,B,X,Y};
+ const axis='#486079',ink='#425b74',blue='#1158ce';
+ let g=rect(L,T,X(0)-L,B-T,'#e3f7ee')+rect(X(0),T,R-X(0),B-T,'#ffeaeb');
+ for(let i=-5;i<=3;i++){
+  if(i!==0)g+=line(X(i),T,X(i),B,'#b4c7cc',.8,'3 4');
+  g+=text(X(i),B+18,pretty(i),ink,f);
+ }
+ const step=B-T<195?5:2;
+ for(let i=-10;i<=10;i+=step){
+  if(i!==0)g+=line(L,Y(i),R,Y(i),'#b4c7cc',.8,'3 4');
+  g+=text(L-8,Y(i)+4,pretty(i),ink,f,'end');
+ }
+ g+=line(L,Y(0),R,Y(0),axis,1.6)+line(X(0),T,X(0),B,'#745623',2.2);
+ g+=text(L,16,'Im(λ)',ink,f,'start',650)+text(X(0),16,'jω-axis','#805818',f,'middle',700);
+ g+=text((L+R)/2,H-2,'Re(λ)',ink,f,'middle',650);
+ const pts=roots(),same=pts[0][0]===pts[1][0]&&pts[0][1]===pts[1][1];
+ if(state.mode!=='real' && state.omega>0){
+  const x=X(state.sigma);
+  g+=line(x,Y(state.omega),x,Y(-state.omega),blue,1.5,'5 5');
+  for(const [a,b] of pts)g+=line(x,Y(b),X(0),Y(b),blue,1.3,'4 4');
+ }
+ const order=same?[state.active]:[1-state.active,state.active];
+ for(const i of order){
+  const x=X(pts[i][0]),y=Y(pts[i][1]),multi=same||state.mode==='double';
+  const selected=state.mode!=='real'||state.active===i;
+  const color=selected?blue:'#354d79';
+  const label=multi?'×2':i===0?'λ₁':'λ₂';
+  let side=x>R-55?-1:1;
+  if(!same&&state.mode==='real'&&Math.abs(X(pts[0][0])-X(pts[1][0]))<85)side=pts[i][0]<pts[1][0]?-1:1;
+  let lx=x+side*30,ly=y;
+  if(lx<L+12||lx>R-12){lx=x;ly=y+(i===0?-30:30)}
+  if(!same&&state.mode!=='real'&&Math.abs(Y(pts[0][1])-Y(pts[1][1]))<32)ly+=i===0?-13:13;
+  ly=clamp(ly,T+10,B-10);
+  g+='<g class="handle">'+'<circle cx="'+x+'" cy="'+y+'" r="21" fill="white" fill-opacity="0"/><circle cx="'+x+'" cy="'+y+'" r="16" fill="'+color+'" fill-opacity=".14"/>'+
+     circle(x,y,10.5,'#fff',color,2.3)+line(x-4.5,y-4.5,x+4.5,y+4.5,color,3)+line(x-4.5,y+4.5,x+4.5,y-4.5,color,3)+
+     rect(lx-13,ly-10,26,20,color,5)+text(lx,ly+5,label,'white',14,'middle',650)+'</g>';
+ }
+ plane.innerHTML=g;
+ plane.setAttribute('aria-label','Root locations in the complex plane. '+el('roots').textContent+'. Use the sliders below to adjust the roots.');
+}
+function niceStep(x){
+ const u=10**Math.floor(Math.log10(x));
+ return [1,1.5,2,2.5,3,4,5,6,8,10].find(n=>n*u>=x*.999999)*u;
+}
+function superscript(n){
+ return String(n).split('').map(v=>v==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(v)]).join('');
+}
+function drawWave(model){
+ const W=wave.clientWidth,H=wave.clientHeight;
+ if(!W||!H)return;
+ const small=W<430,f=small?12:14,N=Math.max(960,Math.round(W*2));
+ const vals=Array.from({length:N+1},(_,i)=>model.h(i*8/N));
+ let lo=0,hi=0;
+ for(const v of vals){lo=Math.min(lo,v);hi=Math.max(hi,v)}
+ const peak=Math.max(hi,-lo);
+ const power=peak>=1000||peak<.01?Math.floor(Math.log10(peak)):0;
+ const scale=10**power,step=niceStep((hi-lo)/scale/(H<290?4:5));
+ const low=Math.floor(lo/scale/step)*step,high=Math.ceil(hi/scale/step)*step;
+ const L=small?44:53,R=W-13,T=30,B=H-39;
+ const X=t=>L+(R-L)*t/8,Y=v=>T+(B-T)*(high-v/scale)/(high-low);
+ geometry={L,R,X,Y,model,T,B};
+ const ticks='#c3d4e7',grid='#344c66';
+ let g=text(L,16,'h(t)'+(power?'  × 10'+superscript(power):''),ticks,f,'start',650);
+ for(let i=0;i<=8;i++){
+  g+=line(X(i),T,X(i),B,grid)+text(X(i),B+18,i,ticks,f);
+ }
+ for(let i=0;i<=Math.round((high-low)/step);i++){
+  const v=Number((low+i*step).toFixed(10)),y=Y(v*scale);
+  g+=line(L,y,R,y,v===0?'#93acc6':grid,v===0?1.6:1)+text(L-8,y+4,pretty(v),ticks,f,'end');
+ }
+ g+=text((L+R)/2,H-2,'t (s)',ticks,f,'middle',650);
+ g+='<defs><clipPath id="limit"><rect x="'+(L-1)+'" y="'+(T-2)+'" width="'+(R-L+2)+'" height="'+(B-T+4)+'"/></clipPath></defs><g clip-path="url(#limit)">';
+ function path(n,fn){
+  let d='';
+  for(let i=0;i<=n;i++){
+   const t=i*8/n;
+   d+=(i?'L':'M')+X(t).toFixed(2)+' '+Y(fn(t,i)).toFixed(2);
+  }
+  return d;
+ }
+ const d=path(N,(_,i)=>vals[i]);
+ g+='<path d="'+d+'L'+R+' '+Y(0)+'H'+L+'Z" fill="#50ebce" opacity=".10"/>';
+ // Suppress envelopes that are completely outside the visible amplitude range.
+ const show=!!model.env&&Math.min(model.env(0),model.env(8))<=Math.max(high,-low)*scale;
+ el('env').hidden=!show;
+ if(show){
+  for(const sign of [1,-1])g+='<path d="'+path(360,t=>sign*model.env(t))+'" stroke="#ffc268" stroke-width="1.9" stroke-dasharray="6 5" fill="none"/>';
+ }
+ g+='<path d="'+d+'" fill="none" stroke="#50ebce" stroke-linejoin="round" stroke-width="3.2"/></g><g id="cursor"></g>';
+ wave.innerHTML=g;
+ drawProbe();
+}
+function drawProbe(){
+ if(!geometry)return;
+ const {X,Y,T,B,model}=geometry;
+ const cursor=el('cursor');
+ if(probe===null){cursor.innerHTML='';el('sample').textContent='Point or tap to inspect h(t)';return}
+ const v=model.h(probe),x=X(probe),y=Y(v);
+ cursor.innerHTML=line(x,T,x,B,'#d7effc',1.4,'4 4')+circle(x,y,5,'#112740','#50ebce',2.7);
+ el('sample').textContent='h('+fixed(probe)+') = '+fmt(v);
+}
+function render(){
+ const {mode,sigma,omega,a,b}=state,real=mode==='real',double=mode==='double';
+ const [level,name,reason]=classify();
+ el('status').className='status '+level;
+ el('state').textContent=name;el('reason').textContent=reason;
+ for(const button of modes)button.setAttribute('aria-pressed',button.dataset.mode===mode);
+ el('real').disabled=real;
+ el('imag').disabled=double||(!real&&sigma===0);
+ el('imag').title=real?'Move the selected real root to zero':'Set the real part to zero';
+ el('real').title=double?'Switch to a double pole at the origin':'Project both roots onto the real axis';
+ const values=real?[a,b]:[sigma,omega];
+ const labels=real?['Real root λ₁','Real root λ₂']:['Real part σ','Frequency ω<sub>d</sub>'];
+ sliders[0].disabled=double;
+ sliders[1].min=real ? -5 : double ? 0.05 : 0;
+ sliders[1].max=real?3:10;
+ sliders.forEach((input,i)=>{
+  input.value=values[i];
+  el('label'+i).innerHTML=labels[i];
+  el('read'+i).textContent=fixed(values[i]);
+  input.setAttribute('aria-label',real?'Real root '+(i+1):i===0?'Real part in inverse seconds':'Angular frequency in radians per second');
+ });
+ el('roots').textContent=real?'λ₁ = '+fixed(a)+'   ·   λ₂ = '+fixed(b):
+   (double?'±j'+fixed(omega)+'  ·  Multiplicity 2':omega===0?'λ₁ = λ₂ = '+fixed(sigma):'λ₁,₂ = '+fixed(sigma)+' ± j'+fixed(omega));
+ el('hint').textContent=real?'Selected root: '+(state.active===0?'λ₁':'λ₂'):double?'Drag vertically':'Drag either root';
+ el('question').textContent=question();
+ const model=responseModel();
+ el('order').textContent=(double?'Fourth-order':'Second-order')+' system · t ≥ 0';
+ el('equation').innerHTML=model.eq;
+ el('transfer').innerHTML=model.H;
+ drawPlane();drawWave(model);
+}
+function schedule(){
+ if(!redrawId)redrawId=requestAnimationFrame(()=>{redrawId=0;render()});
+}
+function choose(mode){
+ if(mode===state.mode && mode!=='real')return;
+ if(mode==='real'){
+  state.a=-3;state.b=-1;state.active=1;
+ }else{
+  if(state.mode==='real')state.sigma=clamp((state.a+state.b)/2,-5,3);
+  if(mode==='double')state.sigma=0;
+  if(!state.omega)state.omega=4.5;
+ }
+ state.mode=mode;render();
+}
+modes.forEach(button=>button.onclick=()=>choose(button.dataset.mode));
+el('reset').onclick=()=>{
+ Object.assign(state,{mode:'pair',sigma:-.6,omega:4.5,a:-3,b:-1,active:1});
+ probe=null;render();
+};
+el('imag').onclick=()=>{
+ if(state.mode==='real')state[state.active===0?'a':'b']=0;
+ else state.sigma=0;
+ render();
+};
+el('real').onclick=()=>{
+ const r=state.sigma;
+ Object.assign(state,{mode:'real',a:r,b:r,active:1});
+ render();
+};
+sliders.forEach((input,i)=>{
+ input.addEventListener('input',()=>{
+  const field=state.mode==='real'?['a','b'][i]:['sigma','omega'][i];
+  state[field]=Number(input.value);state.active=i;schedule();
+ });
+ input.addEventListener('focus',()=>{if(state.mode==='real'){state.active=i;schedule()}});
+});
+function local(e,svg){
+ const r=svg.getBoundingClientRect();
+ return [e.clientX-r.left,e.clientY-r.top];
+}
+function moveRoot(e){
+ if(!drag||e.pointerId!==drag.id)return;
+ const [x,y]=local(e,plane),{L,R,T,B}=bounds;
+ const re=snap(-5+8*(x-drag.dx-L)/(R-L),-5,3);
+ const im=Math.abs(10-20*(y-drag.dy-T)/(B-T));
+ if(state.mode==='real')state[state.active===0?'a':'b']=re;
+ else{
+  if(state.mode==='pair')state.sigma=re;
+  state.omega=snap(im,state.mode==='double' ? 0.05 : 0,10);
+ }
+ schedule();
+}
+plane.addEventListener('pointerdown',e=>{
+ if(drag||e.button!==0||!bounds)return;
+ const [x,y]=local(e,plane),{X,Y}=bounds;
+ const pts=roots().map(([a,b])=>[X(a),Y(b)]);
+ const d=pts.map(([u,v])=>Math.hypot(u-x,v-y));
+ const i=d[0]===d[1]?state.active:d[0]<d[1]?0:1;
+ const near=d[i]<20;
+ state.active=i;
+ drag={id:e.pointerId,dx:near?x-pts[i][0]:0,dy:near?y-pts[i][1]:0};
+ plane.setPointerCapture(e.pointerId);plane.classList.add('dragging');
+ moveRoot(e);
+});
+plane.addEventListener('pointermove',moveRoot);
+function stopDrag(e){
+ if(drag&&drag.id===e.pointerId){drag=null;plane.classList.remove('dragging')}
+}
+plane.addEventListener('pointerup',e=>{moveRoot(e);stopDrag(e)});
+plane.addEventListener('pointercancel',stopDrag);
+plane.addEventListener('lostpointercapture',stopDrag);
+function inspect(e){
+ if(!geometry)return;
+ const [x]=local(e,wave),{L,R}=geometry;
+ probe=Math.round(clamp((x-L)*8/(R-L),0,8)*100)/100;
+ drawProbe();
+}
+wave.addEventListener('pointermove',inspect);
+wave.addEventListener('pointerdown',inspect);
+wave.addEventListener('pointerleave',e=>{if(e.pointerType==='mouse'){probe=null;drawProbe()}});
+window.addEventListener('resize',schedule);
+if('ResizeObserver' in window){
+ const observer=new ResizeObserver(schedule);
+ observer.observe(plane.parentElement);observer.observe(wave.parentElement);
+}
+render();
+</script>
+</body>
+</html>
