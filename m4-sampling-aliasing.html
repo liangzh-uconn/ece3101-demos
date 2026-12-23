@@ -1,0 +1,879 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#f4f7fc">
+<title>Sampling &amp; Aliasing Simulator · ECE 3101</title>
+<style>
+  :root {
+    color-scheme:light;
+    --paper:#f4f7fc; --ink:#172540; --muted:#556782; --subtle:#62748d;
+    --blue:#205ee9; --blue-ink:#164dc9; --red:#e83f4c; --red-ink:#c3283a;
+    --line:#dce4ef; --grid:#e0e6ef; --green:#107657; --amber:#966008;
+    --gap:clamp(15px,1.4vw,24px);
+    --pad:clamp(20px,1.8vw,32px);
+    font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;
+    font-synthesis:none;
+  }
+  * { box-sizing:border-box }
+  [hidden] { display:none !important }
+  body { margin:0; color:var(--ink); background:var(--paper); font-variant-numeric:tabular-nums; -webkit-font-smoothing:antialiased }
+  button,input { font:inherit; color:inherit }
+  button { display:inline-flex; justify-content:center; align-items:center; gap:9px; font-size:.9375rem; font-weight:600; cursor:pointer; border:1px solid transparent; border-radius:10px; background:none; padding:0; touch-action:manipulation; transition:background-color .15s,color .15s,border-color .15s }
+  button:focus-visible,input:focus-visible,.graph:focus-visible { outline:3px solid #6998fa; outline-offset:3px }
+  button:active:not(:disabled) { transform:translateY(1px) }
+  button:disabled { cursor:default }
+  h1,h2,h3,p { margin:0 }
+  svg { overflow:visible }
+  .icon { width:1.28em; height:1.28em; display:block; fill:none; stroke:currentColor; stroke-width:1.85; stroke-linecap:round; stroke-linejoin:round; flex:none }
+  .math { font-family:"Cambria Math",Cambria,Georgia,"Times New Roman",serif; font-style:italic; font-size:1.13em; line-height:1; font-weight:400; white-space:nowrap }
+  .math sub { font-size:.72em; vertical-align:-.22em }
+  .shell { max-width:1660px; width:94%; margin:0 auto }
+  header { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:clamp(22px,3.1vh,40px) 0 clamp(20px,2.8vh,34px) }
+  .brand,.actions,.title,.legend,.key,.row,.status,.play-label,.field,.value,.readouts { display:flex; align-items:center }
+  .brand { gap:16px }
+  .logo { flex:none; width:56px; height:56px; border-radius:16px; background:var(--blue); color:white; display:grid; place-items:center; box-shadow:0 3px 6px #144dc61a,inset 0 1px #ffffff40 }
+  .logo svg { width:42px; height:42px }
+  .course { display:flex; align-items:center; gap:10px; color:var(--blue-ink); font-size:.765625rem; font-weight:700; letter-spacing:.105em; text-transform:uppercase; margin-bottom:5px }
+  .course span { display:flex; align-items:center; gap:10px; color:var(--muted) }
+  .course span:before { content:""; width:4px; height:4px; background:#92a1b8; border-radius:50% }
+  h1 { font-size:clamp(1.875rem,2.25vw,2.375rem); letter-spacing:-.038em; line-height:1.08; font-weight:700 }
+  .actions { gap:10px }
+  .outline { border-color:#d5deec; background:#fff; height:43px; padding:0 16px; color:#344661; box-shadow:0 1px 2px #253a5a06 }
+  .square { width:43px; padding:0 }
+  .outline:hover,.preset:hover { border-color:#9cb9f5; color:var(--blue-ink); background:#f9fbff }
+  main { display:grid; grid-template-columns:clamp(340px,26vw,410px) minmax(0,1fr); grid-template-areas:"controls time" "results freq"; grid-template-rows:repeat(2,minmax(clamp(318px,calc((100dvh - 167px)/2),520px),1fr)); gap:var(--gap); padding-bottom:24px }
+  .card { background:#fff; border:1px solid var(--line); box-shadow:0 2px 5px #283f6805,0 4px 16px #283f6803; border-radius:18px; min-width:0 }
+  .side { padding:var(--pad); display:flex; flex-direction:column; justify-content:space-between; gap:18px }
+  .controls { grid-area:controls }
+  .results { grid-area:results }
+  .time { grid-area:time }
+  .freq { grid-area:freq }
+  .row { justify-content:space-between; gap:10px; min-width:0 }
+  h2 { font-size:clamp(1.125rem,1.36vw,1.4rem); letter-spacing:-.026em; font-weight:650; line-height:1.3 }
+  .title { gap:10px; white-space:nowrap }
+  .title .icon { color:var(--blue); width:24px; height:24px; stroke-width:2 }
+  #reset { color:var(--blue-ink); font-weight:550; gap:5px; font-size:.875rem; line-height:1.4; padding:5px 7px; margin:-5px -7px }
+  #reset .icon { width:16px; height:16px; stroke-width:2.1 }
+  #reset:hover,.close:hover { background:#eef4ff }
+  .field { flex-direction:column; align-items:stretch }
+  label { font-weight:550; font-size:clamp(.9375rem,1.11vw,1.125rem); color:#263653; white-space:nowrap }
+  label .math { margin-left:3px; font-size:1.22em }
+  .value { justify-content:flex-end; gap:6px; border-radius:9px; border:1px solid #d7e1f1; padding:0 11px; height:41px; background:#f8faff; cursor:text; color:var(--blue-ink) }
+  .value input { width:5.1ch; min-width:0; text-align:right; appearance:none; padding:0; border:0; background:transparent; font-size:1.125rem; font-weight:650; outline:0; font-variant-numeric:tabular-nums; letter-spacing:-.02em }
+  .value:focus-within { border-color:var(--blue); box-shadow:0 0 0 3px #205ee91a; background:#fff }
+  .value span { font-size:.875rem; font-weight:500; color:var(--muted) }
+  .value input:focus-visible { outline:none }
+  input[type=range] { width:100%; appearance:none; -webkit-appearance:none; background:none; margin:6px 0 1px; cursor:pointer; height:32px; border-radius:6px; --track:linear-gradient(to right,var(--blue) 0 var(--pct),#e2e9f4 var(--pct) 100%) }
+  input[type=range]::-webkit-slider-runnable-track { height:7px; border-radius:10px; background:var(--track) }
+  input[type=range]::-moz-range-track { height:7px; border-radius:10px; background:var(--track) }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance:none; appearance:none; width:20px; height:20px; border-radius:50%; border:5px solid var(--blue); background:#fff; box-shadow:0 1px 4px #18459244; margin-top:-6.5px }
+  input[type=range]::-moz-range-thumb { box-sizing:border-box; width:20px; height:20px; border-radius:50%; border:5px solid var(--blue); background:#fff; box-shadow:0 1px 4px #18459244 }
+  input[type=range]:hover::-webkit-slider-thumb { box-shadow:0 0 0 5px #205ee915 }
+  input[type=range]:hover::-moz-range-thumb { box-shadow:0 0 0 5px #205ee915 }
+  .limits { font-size:.8125rem; color:var(--subtle); line-height:1.35 }
+  .status { border-radius:20px; gap:5px; padding:6px 10px; font-weight:600; font-size:.8125rem; line-height:1.25; white-space:nowrap }
+  .status .icon { width:16px; height:16px; stroke-width:2.2 }
+  [data-mode=alias] .status { color:#be2538; background:#feeaec }
+  [data-mode=safe] .status { color:var(--green); background:#dcf7ee }
+  [data-mode=edge] .status { color:var(--amber); background:#fff2d8 }
+  .readouts { gap:6%; align-items:stretch }
+  .stat { flex:1 1 0; min-width:0 }
+  .stat + .stat { border-left:1px solid var(--line); padding-left:6%; flex-grow:1.05 }
+  .stat-label { font-size:clamp(.875rem,1vw,1rem); color:var(--muted); white-space:nowrap; margin-bottom:6px }
+  .number { font-size:clamp(1.625rem,2.1vw,2.25rem); font-weight:650; letter-spacing:-.04em; white-space:nowrap; line-height:1.12 }
+  .number small { font-weight:550; font-size:.59em; letter-spacing:-.015em }
+  [data-mode=alias] #apparent { color:var(--red-ink) }
+  [data-mode=safe] #apparent { color:var(--green) }
+  [data-mode=edge] #apparent { color:var(--amber) }
+  #explanation { color:#475a75; line-height:1.48; font-size:clamp(.9375rem,1.06vw,1.0625rem); min-height:2.96em; text-wrap:pretty }
+  #explanation .math { color:#233655 }
+  .audio { display:grid; gap:10px }
+  .tone { width:100%; font-size:1rem; height:clamp(44px,5.5vh,55px); gap:8px; padding:0 18px; justify-content:space-between }
+  .play-label { gap:11px }
+  .tone .icon { width:17px; height:17px; fill:currentColor; stroke-width:1.25 }
+  .tone .mini { width:25%; max-width:90px; height:23px; opacity:.96; flex:none }
+  input[type=range]:focus-visible { outline-offset:-1px }
+  .tone .mini path { fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; vector-effect:non-scaling-stroke }
+  #original { background:var(--blue); color:white }
+  #original:hover { background:#114fda }
+  #sampled { color:var(--blue-ink); border-color:#b5ccfd; background:#f1f6ff }
+  #sampled:hover { background:#e5eeff }
+  #sampled:disabled { color:var(--subtle); background:#f5f7fa; border-color:var(--line) }
+  .tone[aria-pressed=true] .mini { animation:sound .9s ease-in-out infinite alternate }
+  @keyframes sound { from { transform:scaleY(.42) } to { transform:scaleY(1) } }
+  .plot { padding:var(--pad) var(--pad) clamp(13px,1.7vh,22px); display:flex; flex-direction:column; gap:clamp(12px,1.65vh,22px) }
+  .legend { gap:clamp(12px,1.5vw,28px); color:#405470; font-size:clamp(.875rem,1.02vw,1rem) }
+  .key { gap:7px; white-space:nowrap }
+  .key svg { width:23px; height:18px; flex:none }
+  .key .math { font-size:1.24em; color:#273a55 }
+  .swatch { width:22px; height:14px; background:#ffeaeb; border:1px solid #f58991; border-radius:3px }
+  [data-mode=safe] .swatch,[data-mode=edge] .swatch { background:#dcf6e9; border-color:#54b993 }
+  .graph { position:relative; flex:1; border-radius:6px; min-height:195px; touch-action:pan-y }
+  .chart { position:absolute; inset:0; width:100%; height:100%; overflow:hidden; font-family:inherit; cursor:crosshair; user-select:none; -webkit-user-select:none; display:block; font-weight:450; color:#50617b }
+  .chart text { fill:currentColor }
+  .chart .axis { color:#41536e; font-weight:500 }
+  .chart .direct { font-weight:650; paint-order:stroke; stroke:white; stroke-width:4px; stroke-linejoin:round }
+  .chart .spine { stroke:#90a0b7; stroke-width:1.2 }
+  .chart .grid { stroke:var(--grid); stroke-width:1 }
+  .tip { position:absolute; max-width:min(95%,315px); padding:9px 12px; z-index:2; border-radius:8px; background:#142542f5; box-shadow:0 2px 8px #17294826; font-size:.875rem; color:white; line-height:1.5; pointer-events:none; font-variant-numeric:tabular-nums }
+  .tip:empty { display:none }
+  .tip b { display:block; font-weight:600 }
+  .tip span { display:block; color:#dce7ff }
+  .visually-hidden { position:absolute; height:1px; width:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+  .close { color:var(--muted); width:36px; height:36px; margin-right:-5px }
+  dialog { width:min(92%,585px); color:var(--ink); border:1px solid var(--line); border-radius:20px; box-shadow:0 15px 80px #13274922; padding:26px 28px 28px; max-height:88dvh }
+  dialog::backdrop { background:#0e203e65 }
+  dialog h2 { font-size:1.45rem }
+  dialog h3 { margin:20px 0 6px; font-size:1.025rem }
+  dialog p { color:#43536d; font-size:1rem; line-height:1.55 }
+  dialog .math { color:var(--ink) }
+  .formula { display:block; font-size:1.32rem; line-height:1.6; text-align:center; padding:11px 4px; background:#f1f6ff; border-radius:8px; margin:15px 0 10px }
+  .presets { display:grid; grid-template-columns:1fr 1fr; gap:9px; margin-top:12px }
+  .preset { background:#f8faff; border-color:var(--line); padding:10px 12px; justify-content:space-between; flex-wrap:wrap; gap:6px; color:var(--blue-ink) }
+  .preset small { font-size:.8125rem; font-weight:500; color:var(--muted) }
+  #audioError:empty { display:none }
+  #audioError { margin-top:12px; color:#a42335; font-size:.9375rem; text-align:center }
+  @media (min-width:1500px) {
+    .side { gap:23px }
+    .limits,.status,#reset { font-size:.9375rem }
+    .value { height:46px }
+    .value input { font-size:1.25rem }
+    input[type=range] { margin-top:11px; margin-bottom:6px }
+  }
+  @media (max-height:785px) and (min-width:961px) {
+    :root { --pad:19px; --gap:14px }
+    main { grid-template-rows:repeat(2,minmax(max(294px,calc((100dvh - 114px)/2)),1fr)); padding-bottom:12px }
+    header { padding:15px 0 16px }
+    h1 { font-size:1.75rem }
+    .logo { width:47px; height:47px; border-radius:13px }
+    .logo svg { width:37px; height:37px }
+    .side { gap:13px }
+    .stat-label { margin-bottom:4px }
+    .number { font-size:1.65rem }
+    .tone { height:42px }
+    .audio { gap:8px }
+    .plot { gap:11px; padding-bottom:10px }
+    #explanation { font-size:.9375rem }
+    input[type=range] { margin:4px 0 0 }
+  }
+  @media (max-width:1190px) {
+    .shell { width:96% }
+    .legend { gap:12px; font-size:.84375rem }
+    .key { gap:5px }
+    .key svg { width:19px }
+    .title { gap:8px }
+    .title .icon { width:22px; height:22px }
+  }
+  @media (min-width:961px) and (max-width:1080px), (max-width:595px) {
+    .plot .row { flex-direction:column; align-items:flex-start; gap:10px }
+    .legend { width:100%; justify-content:flex-start; gap:4% }
+  }
+  @media (max-width:960px) {
+    :root { --pad:19px; --gap:14px }
+    .shell { width:94%; max-width:820px }
+    header { padding:19px 0 }
+    .logo { width:48px; height:48px; border-radius:14px }
+    .logo svg { width:38px; height:38px }
+    .brand { gap:12px }
+    h1 { font-size:1.68rem }
+    main { grid-template-areas:"controls" "time" "freq" "results"; grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto auto auto }
+    .controls { display:grid; grid-template-columns:1fr 1fr; gap:16px 26px }
+    .controls>.row { grid-column:1/-1 }
+    .plot { min-height:clamp(275px,34vh,370px); gap:12px; padding-bottom:12px }
+    .results { display:grid; grid-template-columns:1fr 1fr; gap:14px 20px }
+    .results>.row { grid-column:1/-1 }
+    .audio { grid-column:2; grid-row:2/4; align-content:center }
+    .stat-label { font-size:.875rem }
+    .value { height:36px }
+    .number { font-size:1.625rem }
+    .limits { font-size:.8125rem }
+    input[type=range] { margin:4px 0 0 }
+  }
+  @media (max-width:715px) {
+    :root { --pad:16px; --gap:12px }
+    .shell { width:95% }
+    .brand { gap:10px }
+    .logo { width:42px; height:42px; border-radius:12px }
+    .logo svg { width:33px; height:33px }
+    header { gap:6px }
+    h1 { font-size:clamp(1.2rem,4.9vw,1.58rem) }
+    .course { font-size:.75rem; gap:7px; margin-bottom:4px; letter-spacing:.065em }
+    .course span { gap:7px }
+    .actions { gap:6px }
+    .outline { padding:0; width:38px; height:38px }
+    #guideBtn span { display:none }
+    .controls { display:flex; gap:13px }
+    .value { height:34px; padding:0 9px }
+    .value input { font-size:1rem }
+    .results { display:flex; gap:17px }
+    .audio { grid-template-columns:repeat(2,minmax(0,1fr)) }
+    .tone { justify-content:center; padding:0 6px; font-size:.9375rem }
+    .play-label { gap:6px }
+    .tone .mini { display:none }
+    .card { border-radius:15px }
+    .plot { min-height:280px }
+    .graph { min-height:185px }
+    #explanation { min-height:auto }
+    .preset { flex-direction:column; align-items:flex-start }
+  }
+  @media (max-width:440px) {
+    .legend { font-size:.78rem; gap:3%; justify-content:space-between }
+    .swatch { width:16px; height:12px }
+    .key svg { width:17px }
+    .key { gap:4px }
+    .plot { padding-inline:12px }
+    .plot .row { padding-inline:2px }
+    dialog { padding:20px }
+  }
+  @media (max-width:370px) {
+    .logo { display:none }
+    .tone { font-size:.875rem }
+    .legend { gap:7px 10px; flex-wrap:wrap }
+    .audio { grid-template-columns:1fr }
+    .stat-label,label { font-size:.875rem }
+    .side { padding:14px }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    * { transition:none !important; animation:none !important }
+  }
+  @media print {
+    .shell { width:100% } .actions,#reset,.audio,.tip { display:none }
+    body { background:white; print-color-adjust:exact }
+    .card { break-inside:avoid }
+  }
+</style>
+</head>
+<body data-mode="alias">
+<svg aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <symbol id="i-guide" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+    <symbol id="i-expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+    <symbol id="i-contract" viewBox="0 0 24 24"><path d="M4 9h5V4m11 5h-5V4M4 15h5v5m11-5h-5v5"/></symbol>
+    <symbol id="i-sliders" viewBox="0 0 24 24"><path d="M3 6h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></symbol>
+    <symbol id="i-reset" viewBox="0 0 24 24"><path d="M3.5 10a8.7 8.7 0 1 1 1.9 8.3M3.5 4v6h6"/></symbol>
+    <symbol id="i-time" viewBox="0 0 24 24"><path d="M1 12q2.75-8 5.5-8C11.5 4 12.5 20 17.5 20q2.75 0 5.5-8"/></symbol>
+    <symbol id="i-freq" viewBox="0 0 24 24"><path d="M2 20h20M5 20V11m7 9V4m7 16V9"/><g fill="currentColor" stroke="none"><circle cx="5" cy="10" r="2.1"/><circle cx="12" cy="4" r="2.1"/><circle cx="19" cy="8" r="2.1"/></g></symbol>
+    <symbol id="i-audio" viewBox="0 0 24 24"><path d="M2 10v4m4-8v12m4-15v18m4-14v10m4-12v14m4-9v4"/></symbol>
+    <symbol id="i-alias" viewBox="0 0 24 24"><path d="M10.3 4a2 2 0 0 1 3.4 0L22 18a2 2 0 0 1-1.7 3H3.7A2 2 0 0 1 2 18Z M12 9v4m0 4h.01"/></symbol>
+    <symbol id="i-safe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="m7.4 12 3.1 3.1 6.4-6.4"/></symbol>
+    <symbol id="i-edge" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.7"/><path d="M12 7v6m0 4h.01"/></symbol>
+    <symbol id="i-play" viewBox="0 0 24 24"><path d="M5.5 4.1c0-1.1 1.2-1.6 2-1.1l13.1 7.9c.9.5.9 1.7 0 2.2L7.5 21c-.8.5-2 0-2-1.1Z"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="m5 5 14 14M19 5 5 19"/></symbol>
+  </defs>
+</svg>
+<div class="shell">
+  <header>
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 44 44" fill="none" stroke="white" stroke-linecap="round">
+          <path d="M3 22h38M11 10v12m22 0v12" stroke-width="1.6" opacity=".52"/>
+          <path d="M2.5 22C6 22 6.5 10 11 10s6.5 12 11 12 6.5 12 11 12 5.5-12 8.5-12" stroke-width="2.8"/>
+          <g fill="white" stroke="none"><circle cx="11" cy="10" r="3.15"/><circle cx="22" cy="22" r="3.15"/><circle cx="33" cy="34" r="3.15"/></g>
+        </svg>
+      </div>
+      <div>
+        <div class="course">ECE 3101 <span>Module 4</span></div>
+        <h1>Sampling &amp; Aliasing</h1>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="outline" id="guideBtn" aria-label="How it works" title="How it works" aria-haspopup="dialog">
+        <svg class="icon" aria-hidden="true"><use href="#i-guide"/></svg><span>How it works</span>
+      </button>
+      <button class="outline square" id="screen" aria-label="Enter full screen" title="Enter full screen" hidden>
+        <svg class="icon" aria-hidden="true"><use href="#i-expand"/></svg>
+      </button>
+    </div>
+  </header>
+  <main>
+    <section class="card side controls" aria-labelledby="controlHeading">
+      <div class="row">
+        <h2 class="title" id="controlHeading"><svg class="icon" aria-hidden="true"><use href="#i-sliders"/></svg>Signal controls</h2>
+        <button id="reset" title="Reset f₀ and Fₛ to 1,600 Hz and 2,000 Hz"><svg class="icon" aria-hidden="true"><use href="#i-reset"/></svg>Reset</button>
+      </div>
+      <div class="field">
+        <div class="row">
+          <label for="f0">Signal frequency <span class="math">f<sub>0</sub></span></label>
+          <div class="value"><input type="text" inputmode="numeric" id="f0Edit" value="1,600" maxlength="8" autocomplete="off" aria-label="Set f₀ in Hz" title="Enter f₀ from 100 to 5,000 Hz"><span>Hz</span></div>
+        </div>
+        <input type="range" min="100" max="5000" step="1" value="1600" id="f0" aria-label="Signal frequency f₀" style="--pct:30.61%">
+        <div class="row limits"><span>100 Hz</span><span>5,000 Hz</span></div>
+      </div>
+      <div class="field">
+        <div class="row">
+          <label for="Fs">Sampling frequency <span class="math">F<sub>s</sub></span></label>
+          <div class="value"><input type="text" inputmode="numeric" id="FsEdit" value="2,000" maxlength="8" autocomplete="off" aria-label="Set Fₛ in Hz" title="Enter Fₛ from 500 to 10,000 Hz"><span>Hz</span></div>
+        </div>
+        <input type="range" min="500" max="10000" step="1" value="2000" id="Fs" aria-label="Sampling frequency Fₛ" style="--pct:15.79%">
+        <div class="row limits"><span>500 Hz</span><span>10,000 Hz</span></div>
+      </div>
+    </section>
+    <section class="card plot time" aria-labelledby="timeHeading">
+      <div class="row">
+        <h2 class="title" id="timeHeading"><svg class="icon" aria-hidden="true"><use href="#i-time"/></svg>Time domain</h2>
+        <div class="legend">
+          <span class="key" title="Original x(t) = cos(2π f₀ t)"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M1 9h22" stroke="#b1bac9" stroke-width="3" stroke-linecap="round"/></svg><span class="math">x(t)</span></span>
+          <span class="key" title="Samples of x(t) spaced 1/Fₛ seconds apart"><svg aria-hidden="true" viewBox="0 0 24 18" fill="#205ee9"><path d="M12 6v11" stroke="#205ee9" stroke-width="2.2"/><circle cx="12" cy="5" r="4.3"/></svg>Samples</span>
+          <span class="key" title="Cosine through the samples of x(t) within ±Fₛ/2"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M1 9h22" stroke="#e83f4c" stroke-width="3.4" stroke-linecap="round"/></svg>Reconstructed</span>
+        </div>
+      </div>
+      <div class="graph" id="timeGraph" tabindex="0" role="group" aria-label="Inspect samples of x(t) using the left and right arrow keys">
+        <svg class="chart" id="timePlot" role="img" aria-label="x(t), samples and reconstruction"></svg>
+        <div class="tip" role="status"></div>
+      </div>
+    </section>
+    <section class="card side results" aria-labelledby="resultHeading">
+      <div class="row">
+        <h2 class="title" id="resultHeading"><svg class="icon" aria-hidden="true"><use href="#i-audio"/></svg>Reconstruction</h2>
+        <span class="status"><svg class="icon" aria-hidden="true"><use href="#i-alias"/></svg><span id="mode">Aliasing</span></span>
+      </div>
+      <div class="readouts">
+        <div class="stat">
+          <div class="stat-label" title="Nyquist limit Fₛ/2">Nyquist limit</div>
+          <div class="number"><span id="limit">1,000</span> <small>Hz</small></div>
+        </div>
+        <div class="stat">
+          <div class="stat-label" title="Apparent frequency of the cosine reconstructed from x(t)">Apparent tone</div>
+          <div class="number" id="apparent"><span id="folded">400</span> <small>Hz</small></div>
+        </div>
+      </div>
+      <p id="explanation"></p>
+      <div class="audio">
+        <button class="tone" id="original" aria-pressed="false">
+          <span class="play-label"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play Original</span></span>
+          <svg class="mini" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+        </button>
+        <button class="tone" id="sampled" aria-pressed="false">
+          <span class="play-label"><svg class="icon" aria-hidden="true"><use href="#i-play"/></svg><span>Play Sampled</span></span>
+          <svg class="mini" viewBox="0 0 84 24" preserveAspectRatio="none" aria-hidden="true"><path/></svg>
+        </button>
+      </div>
+      <div id="live" class="visually-hidden" role="status"></div>
+    </section>
+    <section class="card plot freq" aria-labelledby="freqHeading">
+      <div class="row">
+        <h2 class="title" id="freqHeading"><svg class="icon" aria-hidden="true"><use href="#i-freq"/></svg>Frequency domain</h2>
+        <div class="legend">
+          <span class="key" title="Original X(ω) at ±f₀"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M12 17V5" stroke="#205ee9" stroke-width="2.5"/><path d="M12 0 6.6 8.3h10.8Z" fill="#205ee9"/></svg><span class="math">X(ω)</span></span>
+          <span class="key" title="Shifted copies of X(ω) at integer multiples of Fₛ"><svg aria-hidden="true" viewBox="0 0 24 18"><path d="M12 17V5" stroke="#96a3b7" stroke-width="2.4"/><path d="M12 0 6.6 8.3h10.8Z" fill="#96a3b7"/></svg>Copies</span>
+          <span class="key" title="Nyquist band from −Fₛ/2 to Fₛ/2"><span class="swatch"></span>Nyquist band</span>
+        </div>
+      </div>
+      <div class="graph" id="freqGraph" tabindex="0" role="group" aria-label="Inspect X(ω) and its copies using the left and right arrow keys">
+        <svg class="chart" id="freqPlot" role="img" aria-label="Two-sided X(ω) and its shifted copies"></svg>
+        <div class="tip" role="status"></div>
+      </div>
+    </section>
+  </main>
+  <p role="alert" id="audioError"></p>
+  <noscript>Enable JavaScript in your browser to plot x(t) and X(ω) and play the tones.</noscript>
+</div>
+<dialog id="guide" aria-labelledby="guideHeading">
+  <div class="row"><h2 id="guideHeading">How sampling works</h2>
+    <button class="close" id="dismiss" aria-label="Close"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+  </div>
+  <span class="math formula">x(t) = cos(2π f<sub>0</sub> t)</span>
+  <p>The blue dots mark samples of <span class="math">x(t)</span> taken every <span class="math">1/F<sub>s</sub></span> seconds. The red curve is the lowest-frequency cosine that passes through all the samples.</p>
+  <h3>Nyquist–Shannon sampling theorem</h3>
+  <p>For a band-limited signal, sampling at more than twice its highest frequency allows ideal reconstruction. For this cosine, use <span class="math">F<sub>s</sub> &gt; 2f<sub>0</sub></span>. At equality, the samples alternate between +1 and −1. A phase shift of a quarter cycle would make every sample zero.</p>
+  <h3>Where does the apparent tone come from?</h3>
+  <p><span class="math">X(ω)</span> has two impulses at ±<span class="math">f<sub>0</sub></span> in Hz. Multiply Hz by 2π to get angular frequency in rad/s. Sampling repeats this pair every <span class="math">F<sub>s</sub></span> Hz. The arrows show positions with normalized heights. Coincident arrows share a position.</p>
+  <p style="margin-top:10px">The apparent frequency is the distance from <span class="math">f<sub>0</sub></span> to the nearest integer multiple of <span class="math">F<sub>s</sub></span>. If that distance is zero, all samples equal +1 and the reconstruction is silent DC.</p>
+  <h3>Try an example</h3>
+  <p>Keep <span class="math">F<sub>s</sub></span> at 2,000 Hz and change <span class="math">f<sub>0</sub></span>. Compare the two tones at a low volume.</p>
+  <div class="presets">
+    <button class="preset" data-f="600">Below limit <small>600 Hz</small></button>
+    <button class="preset" data-f="1000">At limit <small>1,000 Hz</small></button>
+    <button class="preset" data-f="1600">Aliasing <small>1,600 Hz</small></button>
+    <button class="preset" data-f="2000">DC alias <small>2,000 Hz</small></button>
+  </div>
+</dialog>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const fmt = new Intl.NumberFormat('en-US',{maximumFractionDigits:2});
+  const num = n => fmt.format(n).replace('-', '−');
+  const hz = n => num(n) + ' Hz';
+  const clamp = (n,lo,hi) => Math.min(hi, Math.max(lo,n));
+  const TAU = Math.PI*2;
+  const blue = '#205ee9', red = '#e83f4c', copyGray = '#95a3b9';
+  const originalColor = '#b9c2cf';
+  const fLabel = '<span class="math">f<sub>0</sub></span>';
+  const sLabel = '<span class="math">F<sub>s</sub></span>';
+  const controls = [$('f0'),$('Fs')];
+  const graphs = [$('timeGraph'),$('freqGraph')];
+  let state, frame = 0;
+  // Integer inputs make the edge and zero-frequency cases exact. A cosine
+  // cannot distinguish opposite frequency signs at any sampling instant.
+  function signal(f0,Fs) {
+    const k = Math.round(f0/Fs);
+    const apparent = Math.abs(f0 - k*Fs);
+    const limit = Fs/2;
+    const mode = f0>limit ? 'alias' : f0===limit ? 'edge' : 'safe';
+    return {f0, Fs, k, apparent, limit, mode};
+  }
+
+  function explain({f0,Fs,k,apparent,limit,mode}) {
+    if (mode==='edge') return 'At '+fLabel+' = '+sLabel+'/2, samples alternate between +1 and −1. Recovery depends on phase.';
+    if (mode==='safe') return 'Since '+fLabel+' &lt; '+sLabel+'/2, the red curve matches the original cosine exactly.';
+    if (!apparent) return 'Every sample equals +1. The reconstruction is constant (DC), so there is no tone.';
+    if (apparent===limit) return 'The tone folds to '+sLabel+'/2. The samples alternate between +1 and −1.';
+    if (apparent<20) return 'The tone folds to '+hz(apparent)+', below the usual range of hearing.';
+    return 'Since '+fLabel+' &gt; '+sLabel+'/2, the '+hz(f0)+' signal appears as a '+hz(apparent)+' tone.';
+  }
+  // Draw both button previews on the same short interval.
+  function miniWave(button,frequency,reference) {
+    const cycles = 6*frequency/reference;
+    let d = '';
+    for (let i=0;i<=168;i++) {
+      const y = cycles ? 12-8.5*Math.sin(TAU*cycles*i/168) : 12;
+      d += (i?'L':'M')+(i/2)+' '+y.toFixed(2);
+    }
+    button.querySelector('.mini path').setAttribute('d', d);
+  }
+  function update() {
+    state = signal(+$('f0').value, +$('Fs').value);
+    const {mode,limit,f0,Fs,apparent} = state;
+    document.body.dataset.mode = mode;
+    controls.forEach(slider => {
+      const value=+slider.value;
+      slider.style.setProperty('--pct', (100*(value-slider.min)/(slider.max-slider.min))+'%');
+      slider.setAttribute('aria-valuetext',hz(value));
+      const editor = $(slider.id+'Edit');
+      if(document.activeElement!==editor) editor.value = num(value);
+    });
+    $('limit').textContent = num(limit);
+    $('folded').textContent = num(apparent);
+    $('mode').textContent = {alias:'Aliasing',safe:'No aliasing',edge:'At limit'}[mode];
+    document.querySelector('.status use').setAttribute('href','#i-'+mode);
+    $('explanation').innerHTML = explain(state);
+    $('live').textContent = $('mode').textContent+'. Nyquist limit '+hz(limit)+'. Apparent tone '+hz(apparent)+'.';
+    $('original').title = 'Original x(t) at f₀ = '+hz(f0);
+    $('sampled').title = apparent ? 'Reconstructed from samples of x(t) at Fₛ = '+hz(Fs)+' · '+hz(apparent) : 'Constant samples of x(t) give 0 Hz (silent DC)';
+    $('sampled').disabled = !apparent;
+    miniWave($('original'),f0,f0);
+    miniWave($('sampled'),apparent,f0);
+    updateTone();
+    queuePlots();
+  }
+  function reset(f0=1600,Fs=2000) {
+    stopTone();
+    $('audioError').textContent='';
+    $('f0').value=f0;
+    $('Fs').value=Fs;
+    update();
+  }
+  for(const slider of controls) {
+    const editor=$(slider.id+'Edit');
+    slider.addEventListener('input',update);
+    editor.parentElement.addEventListener('click',e => {
+      if(e.target!==editor) editor.focus();
+    });
+    editor.addEventListener('focus',() => {
+      editor.value=slider.value;
+      editor.select();
+    });
+    editor.addEventListener('keydown',e => {
+      if(e.key==='Enter') { e.preventDefault(); editor.blur(); }
+      if(e.key==='Escape') { editor.value=slider.value; editor.blur(); }
+      if(e.key==='ArrowUp'||e.key==='ArrowDown'){
+        e.preventDefault();
+        const start=Number(editor.value.replace(/,/g,'')) || +slider.value;
+        slider.value=start+(e.key==='ArrowUp'?1:-1)*(e.shiftKey?100:1);
+        editor.value=slider.value;
+        update();
+      }
+    });
+    editor.addEventListener('blur',() => {
+      const s=editor.value.trim().replace(/,/g,'');
+      if (/^[+-]?\d+(?:\.\d+)?$/.test(s)) slider.value=Math.round(Number(s));
+      editor.value=num(+slider.value);
+      update();
+    });
+  }
+  $('reset').onclick = () => reset();
+  const guide=$('guide');
+  $('guideBtn').onclick=()=>{ stopTone(); guide.showModal(); };
+  $('dismiss').onclick=()=>guide.close();
+  guide.addEventListener('click',e=>{
+    if(e.target!==guide) return;
+    const box=guide.getBoundingClientRect();
+    if(e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom) guide.close();
+  });
+  document.querySelectorAll('.preset').forEach(button=>button.onclick=()=>{
+    reset(+button.dataset.f);
+    guide.close();
+  });
+  const screenButton=$('screen');
+  if(document.fullscreenEnabled && document.documentElement.requestFullscreen) {
+    screenButton.hidden=false;
+    screenButton.onclick=async()=>{
+      try {
+        if(document.fullscreenElement) await document.exitFullscreen();
+        else await document.documentElement.requestFullscreen();
+      } catch { screenButton.hidden=true; }
+    };
+    document.addEventListener('fullscreenchange',()=>{
+      screenButton.title=document.fullscreenElement?'Exit full screen':'Enter full screen';
+      screenButton.setAttribute('aria-label',screenButton.title);
+      screenButton.querySelector('use').setAttribute('href',document.fullscreenElement?'#i-contract':'#i-expand');
+    });
+  }
+
+  // Lightweight SVG drawing. Positions stay in CSS pixels as the window resizes.
+  const xy = n => Math.round(n*100)/100;
+  const line = (x1,y1,x2,y2,attrs='class="grid"') =>
+    '<line x1="'+xy(x1)+'" y1="'+xy(y1)+'" x2="'+xy(x2)+'" y2="'+xy(y2)+'" '+attrs+'/>';
+  const textAt = (x,y,s,attrs='',anchor='middle') =>
+    '<text x="'+xy(x)+'" y="'+xy(y)+'" text-anchor="'+anchor+'" '+attrs+'>'+s+'</text>';
+  function layout(graph) {
+    const svg=graph.querySelector('svg'), w=graph.clientWidth,h=graph.clientHeight;
+    const narrow=w<530, small=w<400;
+    const fs=small?12:w<720?13:w<1000?14:15;
+    const left=small?39:narrow?53:66, right=w-(small?19:narrow?23:30);
+    const bottom=h-(small?46:53);
+    svg.setAttribute('viewBox','0 0 '+w+' '+h);
+    svg.style.fontSize=fs+'px';
+    return {svg,w,h,fs,left,right,bottom,width:right-left,narrow,small};
+  }
+  function axisNames(L,top,horizontal,vertical) {
+    const {left,right,h,bottom,fs,small}=L;
+    const centerX=(left+right)/2, centerY=(bottom+top)/2;
+    let s=textAt(centerX,h-4,horizontal,'class="axis" font-size="'+(fs+1)+'"');
+    if(!small) s+=textAt(0,0,vertical,'class="axis" font-size="'+(fs+1)+'" transform="translate('+(fs+1)+' '+centerY+') rotate(-90)"');
+    return s;
+  }
+  function plotTime() {
+    const graph=$('timeGraph'), L=layout(graph);
+    const {svg,w,h,fs,left,right,width,bottom,narrow,small}=L;
+    if(width<5||bottom<15) return;
+    const {f0,Fs,apparent}=state;
+    // Keep time fixed when sweeping either control. 10 ms displays 1–50
+    // original periods and at least six samples at every permitted setting.
+    const span=0.010, top=13, mid=(top+bottom)/2, amp=(bottom-top)/2;
+    const x=t=>left+width*t/span, y=a=>mid-amp*a;
+    let grid='', labels=axisNames(L,top,'Time (ms)','Amplitude');
+    const yTicks=small?[-1,0,1]:[-1,-.5,0,.5,1];
+    for(const a of yTicks) {
+      grid+=line(left,y(a),right,y(a),a===0?'class="spine"':'class="grid"');
+      labels+=textAt(left-(small?10:12),y(a)+fs*.35,num(a),'','end');
+    }
+    for(let ms=0;ms<=10;ms+=narrow?2:1){
+      const px=x(ms/1000);
+      grid+=line(px,top,px,bottom);
+      labels+=textAt(px,bottom+fs+9,String(ms));
+    }
+    function cosine(freq,color,weight) {
+      const steps=Math.ceil(Math.max(2*width,56*freq*span));
+      let d='';
+      for(let i=0;i<=steps;i++){
+        const t=i*span/steps;
+        d+=(i?'L':'M')+xy(x(t))+' '+xy(y(Math.cos(TAU*freq*t)));
+      }
+      return '<path d="'+d+'" fill="none" stroke="'+color+'" stroke-width="'+weight+'" stroke-linejoin="round" stroke-linecap="round"/>';
+    }
+    let stems='',dots='';
+    const points=[], spacing=width/(span*Fs);
+    const radius=clamp(spacing*.29,1.55,small?4:5.1);
+    for(let n=0;n<=Math.floor(span*Fs+1e-9);n++){
+      const t=n/Fs, a=Math.cos(TAU*f0*t), px=x(t), py=y(a);
+      stems+=line(px,mid,px,py,'stroke="'+blue+'" stroke-width="'+(spacing<10?1.2:1.9)+'"');
+      dots+='<circle cx="'+xy(px)+'" cy="'+xy(py)+'" r="'+xy(radius)+'" fill="'+blue+'" stroke="#fff" stroke-width="'+(radius>3?1.6:.65)+'"/>';
+      const v=Math.abs(a)<.0005?'0.000':a.toFixed(3).replace('-','−');
+      const ms=Number((1000*t).toFixed(4));
+      points.push({px,py,color:blue,head:'Sample at '+ms+' ms',detail:'x(t) = '+v+'  ·  Fₛ = '+hz(Fs)});
+    }
+    const matching=f0===apparent;
+    const density=width/(f0*span);
+    const redWidth=clamp(width/(apparent*span||1)*.26,1.65,small?2.65:3.45);
+    const grayWidth=matching?redWidth+clamp(density*.10,.65,2.05):clamp(density*.18,1.1,small?1.7:2.25);
+    svg.innerHTML=grid+labels+
+      cosine(f0,originalColor,grayWidth)+
+      stems+cosine(apparent,red,redWidth)+dots+'<g class="probe"></g>';
+    svg.setAttribute('aria-label','x(t) at '+hz(f0)+' with '+points.length+' samples in 10 ms. The '+hz(apparent)+' reconstruction passes through every sample.');
+    graph._inspect={points,top,bottom};
+  }
+
+  // A real cosine has both signs. Merge coincident locations (DC, Nyquist
+  // and their replicas) while retaining each source for the inspector.
+  function spectrum(f0,Fs,extent) {
+    const bins=new Map();
+    for(const sign of [-1,1]) {
+      const source=sign*f0;
+      const first=Math.ceil((-extent-source)/Fs);
+      const last=Math.floor((extent-source)/Fs);
+      for(let k=first;k<=last;k++){
+        const f=source+k*Fs;
+        if(!bins.has(f)) bins.set(f,{f,original:false,shifts:[]});
+        const bin=bins.get(f);
+        if(k===0) bin.original=true;
+        else bin.shifts.push({sign,k});
+      }
+    }
+    return [...bins.values()].sort((a,b)=>a.f-b.f);
+  }
+  function copyName({sign,k}) {
+    const magnitude=Math.abs(k);
+    return (sign<0?'−':'')+'f₀ '+(k<0?'−':'+')+' '+(magnitude===1?'':magnitude)+'Fₛ';
+  }
+  function plotFrequency() {
+    const graph=$('freqGraph'),L=layout(graph);
+    const {svg,w,h,fs,left,right,width,bottom,narrow,small}=L;
+    if(width<5||bottom<15) return;
+    const {f0,Fs,limit,apparent,mode}=state;
+    const alias=mode==='alias', top=6;
+    const bandFill=alias?'#ffe7ea':'#ddf7eb';
+    const bandLine=alias?'#ef6673':'#29a779';
+    const extent=Math.max(4,Math.ceil(f0/limit+.6))*limit;
+    const x=f=>left+width*(f/extent+1)/2;
+    const center=x(0), bandLeft=x(-limit),bandRight=x(limit);
+    const labelSize=fs+(narrow?0:1);
+    const closePair=alias && x(f0)-x(apparent) < (labelSize*(num(f0).length+(narrow?1:4))*.63+6);
+    const arrowY=top+Math.max(closePair?2*labelSize+17:32,Math.min(44,(bottom-top)*.23));
+    const bins=spectrum(f0,Fs,extent);
+    let grid='',labels=axisNames(L,top,'Frequency (Hz)','Magnitude');
+    let band='<rect x="'+xy(bandLeft)+'" y="'+top+'" width="'+xy(bandRight-bandLeft)+'" height="'+(bottom-top)+'" fill="'+bandFill+'"/>';
+    const boundary='stroke="'+bandLine+'" stroke-width="1.65" stroke-dasharray="6 5"';
+    const maxTicks= Math.floor(width/((num(extent).length*.58+1.45)*fs));
+    // Prefer ticks at half the sampling frequency so that both dashed limits
+    // have exact labels. Thin the labels when there is less horizontal space.
+    let step=limit;
+    if(2*extent/step>maxTicks) step=Fs;
+    while(2*extent/step>Math.max(2,maxTicks)) step+=Fs;
+    const nTicks=Math.floor(extent/step);
+    const textWidth=s=>s.length*fs*.586;
+    for(let i=-nTicks;i<=nTicks;i++) {
+      const f=i*step, px=x(f), label=num(f);
+      if(Math.abs(f)!==limit) grid+=line(px,top,px,bottom,i===0?'stroke="#a4b0c1" stroke-width="1.1"':'class="grid"');
+      grid+=line(px,bottom,px,bottom+4,'class="spine"');
+      const tx=clamp(px,textWidth(label)/2+2,w-textWidth(label)/2-1);
+      labels+=textAt(tx,bottom+fs+9,label);
+    }
+    grid+=line(left,bottom,right,bottom,'class="spine"');
+    grid+=line(bandLeft,top,bandLeft,bottom,boundary)+line(bandRight,top,bandRight,bottom,boundary);
+    // Spectral impulses have no finite height. Use one common arrow size.
+    const points=[];
+    let copies='',originals='';
+    const headW=clamp(width*Fs/(2*extent)*.052,3.5,7.2);
+    const headH=headW*1.75;
+    for(const bin of bins) {
+      const {f,original,shifts}=bin;
+      const px=x(f), color=original?blue:copyGray;
+      // If a replica and the original are only a few pixels apart, keep
+      // the gray edge visible behind the blue impulse at its true position.
+      const adjacent=!original && Math.abs(x(Math.abs(f))-x(f0))<4;
+      const thickness=original?3.35:adjacent?6.5:2.65;
+      const hw=adjacent?headW+2.5:headW;
+      let arrow=line(px,bottom,px,arrowY+headH-1,'stroke="'+color+'" stroke-width="'+thickness+'"');
+      arrow+='<path fill="'+color+'" d="M'+xy(px)+' '+xy(arrowY)+'l'+xy(-hw)+' '+xy(headH)+'h'+xy(2*hw)+'Z"/>';
+      if(original) originals+=arrow; else copies+=arrow;
+      const inBand=alias&&!original&&Math.abs(f)<=limit;
+      let detail=original?'X(ω) at '+(f<0?'−':'')+'f₀':'Copy of X(ω)';
+      const sources=shifts.map(copyName);
+      if(sources.length) detail+=' · '+sources.join(' and ');
+      points.push({px,py:arrowY,color,head:hz(f)+(inBand?' · Alias':''),detail});
+    }
+    // Place direct labels where space allows. Collapse a close symmetric
+    // pair into one ± label. Stagger the labels near the band edge.
+    const taken=[];
+    let annotations='';
+    function caption(f,color,aliasLabel) {
+      const label=(narrow?'':' Hz'), attr='class="direct" color="'+color+'" font-size="'+labelSize+'"';
+      const labelY=arrowY-11-((closePair&&!aliasLabel)?labelSize+5:0);
+      const placeSet=(set)=>{
+        const boxes=set.map(([px,t])=>{
+          const half=labelSize*(t.length*.56+.6)/2;
+          const cx=clamp(px,half+3,w-half-3);
+          return {cx,t,l:cx-half,r:cx+half};
+        });
+        const check=[...taken];
+        for(const b of boxes) {
+          if(check.some(o=>b.l<o.r+3&&b.r>o.l-3)) return false;
+          check.push(b);
+        }
+        for(const b of boxes){
+          annotations+=textAt(b.cx,labelY,b.t,attr);
+          taken.push(b);
+        }
+        return true;
+      };
+      if(f===0) placeSet([[center,'DC']]);
+      else if(!placeSet([[x(-f),num(-f)+label],[x(f),num(f)+label]])) {
+        if(aliasLabel||!alias) placeSet([[center,'±'+num(f)+label]]);
+      }
+    }
+    if(alias) caption(apparent,'#c52d40',true);
+    if(closePair) taken.length=0;
+    caption(f0,'#1754d7',false);
+    svg.innerHTML=band+grid+labels+copies+originals+annotations+'<g class="probe"></g>';
+    svg.setAttribute('aria-label','X(ω) at ±'+hz(f0)+'. Copies repeat every '+hz(Fs)+'. Nyquist band from '+hz(-limit)+' to '+hz(limit)+'. '+(alias?'Aliasing at '+hz(apparent)+'.':mode==='edge'?'The original pair lies on the boundary.':'No aliasing.'));
+    graph._inspect={points,top,bottom};
+  }
+  function queuePlots() {
+    if(frame) return;
+    frame=requestAnimationFrame(()=>{
+      frame=0;
+      graphs.forEach(clearProbe);
+      plotTime();
+      plotFrequency();
+    });
+  }
+  function clearProbe(graph) {
+    graph.querySelector('.tip').replaceChildren();
+    graph.querySelector('.probe')?.replaceChildren();
+    graph._index=null;
+  }
+  function inspect(graph,index) {
+    const {points,top,bottom}=graph._inspect;
+    const mark=points[index];
+    const {px,py,color,head,detail}=mark;
+    graph._index=index;
+    const tip=graph.querySelector('.tip');
+    const name=document.createElement('b'), note=document.createElement('span');
+    name.textContent=head;
+    note.textContent=detail;
+    tip.replaceChildren(name,note);
+    const x=px+tip.offsetWidth+15<=graph.clientWidth?px+14:px-14-tip.offsetWidth;
+    tip.style.left=clamp(x,1,graph.clientWidth-tip.offsetWidth-1)+'px';
+    tip.style.top=clamp(py-tip.offsetHeight/2,1,graph.clientHeight-tip.offsetHeight-1)+'px';
+    graph.querySelector('.probe').innerHTML=
+      line(px,top,px,bottom,'stroke="#405a7e" stroke-dasharray="3 4" opacity=".6"')+
+      '<circle fill="none" stroke="'+color+'" stroke-width="1.6" cx="'+px+'" cy="'+py+'" r="8.3"/>';
+  }
+  graphs.forEach(graph=>{
+    function hover(e){
+      if(!graph._inspect) return;
+      const {points,top,bottom}=graph._inspect;
+      const rect=graph.getBoundingClientRect();
+      const x=e.clientX-rect.left, y=e.clientY-rect.top;
+      if(y<top-7||y>bottom+8) return clearProbe(graph);
+      let index=0, distance=Infinity;
+      points.forEach(({px},i)=>{
+        const dx=Math.abs(x-px);
+        if(dx<distance){distance=dx;index=i;}
+      });
+      if(distance>Math.min(45,rect.width*.095)) return clearProbe(graph);
+      if(graph._index!==index) inspect(graph,index);
+    }
+    graph.addEventListener('pointermove',hover);
+    graph.addEventListener('pointerdown',hover);
+    graph.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch') clearProbe(graph);});
+    graph.addEventListener('pointercancel',()=>clearProbe(graph));
+    graph.addEventListener('blur',()=>clearProbe(graph));
+    graph.addEventListener('keydown',e=>{
+      if(e.key==='Escape') return clearProbe(graph);
+      if(!graph._inspect||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key)) return;
+      e.preventDefault();
+      const last=graph._inspect.points.length-1;
+      let i=graph._index;
+      if(e.key==='Home') i=0;
+      if(e.key==='End') i=last;
+      if(e.key==='ArrowLeft') i=i==null?last:i-1;
+      if(e.key==='ArrowRight') i=i==null?0:i+1;
+      inspect(graph,clamp(i,0,last));
+    });
+  });
+  document.addEventListener('pointerdown',e=>graphs.forEach(g=>{if(!g.contains(e.target)) clearProbe(g);}));
+  if(window.ResizeObserver) {
+    const observer = new ResizeObserver(queuePlots);
+    graphs.forEach(g=>observer.observe(g));
+  }
+  window.addEventListener('resize',queuePlots);
+  window.addEventListener('beforeprint',()=>{plotTime();plotFrequency();});
+
+  // The device always runs at its own Web Audio sample rate. Synthesize the
+  // selected analytic frequency directly, including aliases below 1,000 Hz.
+  const AudioEngine=window.AudioContext || window.webkitAudioContext;
+  let context=null, cosineWave=null, voice=null, pending=null;
+  const seconds=4, volume=.055, fade=.022;
+  function playbackUI() {
+    for(const id of ['original','sampled']) {
+      const button=$(id), isOn=(voice?.id===id || pending?.id===id);
+      const title=id==='original'?'Original':'Sampled';
+      button.setAttribute('aria-pressed',String(isOn));
+      button.querySelector('use').setAttribute('href',isOn?'#i-stop':'#i-play');
+      button.querySelector('.play-label span').textContent=(isOn?'Stop ':'Play ')+title;
+    }
+  }
+  function stopTone() {
+    pending=null;
+    const old=voice;
+    voice=null;
+    if(old){
+      const now=context.currentTime;
+      const gain=old.gain.gain;
+      if(gain.cancelAndHoldAtTime) gain.cancelAndHoldAtTime(now);
+      else {
+        const current=gain.value;
+        gain.cancelScheduledValues(now);
+        gain.setValueAtTime(current,now);
+      }
+      gain.linearRampToValueAtTime(0,now+fade);
+      old.osc.stop(now+fade+.005);
+    }
+    playbackUI();
+  }
+  function toneHz(id) { return id==='original'?state.f0:state.apparent; }
+  function updateTone() {
+    const id=voice?.id || pending?.id;
+    if(!id) return;
+    if(!toneHz(id)) return stopTone();
+    if(voice) voice.osc.frequency.setValueAtTime(toneHz(id),context.currentTime);
+  }
+  async function toggleTone(id) {
+    const same=voice?.id===id || pending?.id===id;
+    stopTone();
+    if(same || !toneHz(id)) return;
+    const request={id};
+    pending=request;
+    playbackUI();
+    $('audioError').textContent='';
+    try {
+      if(!AudioEngine) throw new Error('Web Audio unavailable');
+      if(!context||context.state==='closed'){
+        context=new AudioEngine();
+        cosineWave=context.createPeriodicWave(new Float32Array([0,1]),new Float32Array([0,0]));
+      }
+      if(context.state!=='running') await context.resume();
+      if(pending!==request || !toneHz(id)) return;
+      const osc=context.createOscillator(), gain=context.createGain();
+      const start=context.currentTime, end=start+seconds;
+      osc.setPeriodicWave(cosineWave);
+      osc.frequency.setValueAtTime(toneHz(id),start);
+      gain.gain.setValueAtTime(0,start);
+      gain.gain.linearRampToValueAtTime(volume,start+fade);
+      gain.gain.setValueAtTime(volume,end-fade);
+      gain.gain.linearRampToValueAtTime(0,end);
+      osc.connect(gain);
+      gain.connect(context.destination);
+      osc.onended=()=>{
+        osc.disconnect(); gain.disconnect();
+        if(voice?.osc===osc) { voice=null; playbackUI(); }
+      };
+      osc.start(start);
+      osc.stop(end+.005);
+      voice={osc,gain,id};
+      pending=null;
+      playbackUI();
+    } catch {
+      if(pending!==request) return;
+      stopTone();
+      $('audioError').textContent='Audio is unavailable here. Open this HTML file directly in a browser with Web Audio enabled.';
+    }
+  }
+  $('original').onclick=()=>toggleTone('original');
+  $('sampled').onclick=()=>toggleTone('sampled');
+  document.addEventListener('visibilitychange',()=>{if(document.hidden) stopTone();});
+  window.addEventListener('pagehide',stopTone);
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape') { stopTone(); graphs.forEach(clearProbe); }
+  });
+  update();
+})();
+</script>
+</body>
+</html>
