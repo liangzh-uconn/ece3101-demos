@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UConn ECE 3101 — Signals &amp; Systems Interactive Demos</title>
+  <style>
+    :root {
+      --navy: #000e2f;
+      --navy-mid: #10244d;
+      --accent: #0b5ed7;
+      --accent-soft: #e8f1ff;
+      --live: #059669;
+      --live-bg: #ecfdf5;
+      --live-border: #a7f3d0;
+      --soon-text: #64748b;
+      --soon-bg: #f1f5f9;
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #e2e8f0;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06);
+      --shadow-md: 0 10px 25px -5px rgba(0, 14, 47, 0.10), 0 4px 10px -4px rgba(0, 14, 47, 0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header / Hero */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 65%, #16376b 100%);
+      color: #ffffff;
+      padding: 2.75rem 1.5rem 2.25rem;
+      border-bottom: 4px solid var(--accent);
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      position: relative;
+      z-index: 1;
+    }
+
+    .course-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #93c5fd;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      padding: 0.3rem 0.75rem;
+      border-radius: 999px;
+      margin-bottom: 0.9rem;
+    }
+
+    header h1 {
+      font-size: clamp(1.75rem, 3.2vw, 2.45rem);
+      font-weight: 750;
+      letter-spacing: -0.02em;
+      margin-bottom: 0.55rem;
+    }
+
+    .subtitle {
+      max-width: 720px;
+      color: #cbd5e1;
+      font-size: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem 1.25rem;
+      align-items: center;
+      font-size: 0.88rem;
+      color: #e2e8f0;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      background: rgba(255, 255, 255, 0.09);
+      padding: 0.35rem 0.8rem;
+      border-radius: 8px;
+    }
+
+    .pulse-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 0 3px rgba(52, 211, 153, 0.25);
+      display: inline-block;
+    }
+
+    /* Sticky Toolbar */
+    .toolbar-wrap {
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .toolbar {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0.85rem 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .filter-btn {
+      appearance: none;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 0.86rem;
+      font-weight: 600;
+      padding: 0.42rem 0.9rem;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .filter-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .filter-btn.active {
+      background: var(--navy);
+      border-color: var(--navy);
+      color: #ffffff;
+    }
+
+    .module-jump {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      align-items: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .jump-link {
+      text-decoration: none;
+      color: var(--muted);
+      font-weight: 600;
+      padding: 0.25rem 0.55rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+    }
+
+    .jump-link:hover {
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .jump-link.has-live {
+      color: var(--live);
+      background: var(--live-bg);
+      border-color: var(--live-border);
+    }
+
+    /* Main Content */
+    main {
+      max-width: 1120px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 2rem 1.5rem 3.5rem;
+      flex: 1;
+    }
+
+    /* Notation Reference Banner */
+    .notation-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--navy);
+      border-radius: 10px;
+      padding: 0.85rem 1.15rem;
+      margin-bottom: 2rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem 1.25rem;
+      align-items: center;
+      font-size: 0.86rem;
+      color: var(--muted);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .notation-bar strong {
+      color: var(--navy);
+    }
+
+    .math-chip {
+      font-family: "Cambria Math", "STIX Two Math", Georgia, serif;
+      background: #f1f5f9;
+      color: #0f172a;
+      padding: 0.12rem 0.45rem;
+      border-radius: 5px;
+      font-size: 0.88rem;
+      white-space: nowrap;
+    }
+
+    /* Module Sections */
+    .module-section {
+      margin-bottom: 2.5rem;
+      scroll-margin-top: 5.5rem;
+    }
+
+    .module-section.hidden {
+      display: none;
+    }
+
+    .module-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      padding-bottom: 0.65rem;
+      margin-bottom: 1.15rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .module-title-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .module-num {
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #ffffff;
+      background: var(--navy);
+      padding: 0.22rem 0.6rem;
+      border-radius: 6px;
+    }
+
+    .module-section.is-planned .module-num {
+      background: #64748b;
+    }
+
+    .module-header h2 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .module-weeks {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    /* Cards Grid */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      gap: 1.2rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .card.live {
+      border-top: 3px solid var(--live);
+    }
+
+    .card.live:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-md);
+      border-color: #cbd5e1;
+      border-top-color: var(--live);
+    }
+
+    .card.coming-soon {
+      background: #fcfdff;
+      border: 1.5px dashed #cbd5e1;
+      box-shadow: none;
+    }
+
+    .card.hidden {
+      display: none;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.22rem 0.62rem;
+      border-radius: 999px;
+    }
+
+    .badge-live {
+      background: var(--live-bg);
+      color: var(--live);
+      border: 1px solid var(--live-border);
+    }
+
+    .badge-soon {
+      background: var(--soon-bg);
+      color: var(--soon-text);
+      border: 1px solid #e2e8f0;
+    }
+
+    .usage-tag {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 0.5rem;
+      line-height: 1.35;
+    }
+
+    .card.coming-soon h3 {
+      color: #334155;
+    }
+
+    .card p {
+      font-size: 0.9rem;
+      color: var(--muted);
+      margin-bottom: 1.15rem;
+    }
+
+    .card-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.35rem;
+      margin-bottom: 1.15rem;
+    }
+
+    .topic-pill {
+      font-size: 0.75rem;
+      background: #f1f5f9;
+      color: #334155;
+      padding: 0.18rem 0.52rem;
+      border-radius: 6px;
+      font-weight: 500;
+    }
+
+    .card-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .btn-launch {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      text-decoration: none;
+      background: var(--navy);
+      color: #ffffff;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.55rem 1.05rem;
+      border-radius: 8px;
+      transition: background 0.16s ease, transform 0.12s ease;
+      width: 100%;
+    }
+
+    .btn-launch:hover {
+      background: var(--accent);
+    }
+
+    .btn-launch:active {
+      transform: scale(0.99);
+    }
+
+    .btn-disabled {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      background: var(--soon-bg);
+      color: #94a3b8;
+      font-size: 0.85rem;
+      font-weight: 600;
+      padding: 0.52rem 1rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      cursor: not-allowed;
+      user-select: none;
+    }
+
+    footer {
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      padding: 1.5rem;
+      text-align: center;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    footer p + p {
+      margin-top: 0.3rem;
+      font-size: 0.8rem;
+      color: #64748b;
+    }
+
+    @media (max-width: 640px) {
+      header {
+        padding: 2rem 1.1rem 1.75rem;
+      }
+      .toolbar {
+        padding: 0.75rem 1.1rem;
+      }
+      main {
+        padding: 1.5rem 1.1rem 2.5rem;
+      }
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="course-kicker">University of Connecticut &bull; Electrical &amp; Computer Engineering</div>
+      <h1>ECE 3101: Signals &amp; Systems &mdash; Interactive Demos</h1>
+      <p class="subtitle">
+        Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
+      </p>
+      <div class="hero-stats">
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">3 Live Demos</span></span>
+        <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
+        <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
+      </div>
+    </div>
+  </header>
+
+  <div class="toolbar-wrap">
+    <div class="toolbar">
+      <div class="filter-group" role="tablist" aria-label="Filter demos by status">
+        <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
+        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">3</span>)</button>
+        <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
+      </div>
+      <nav class="module-jump" aria-label="Jump to module">
+        <span>Jump to:</span>
+        <a class="jump-link" href="#module-1">M1</a>
+        <a class="jump-link has-live" href="#module-2">M2</a>
+        <a class="jump-link" href="#module-3">M3</a>
+        <a class="jump-link" href="#module-4">M4</a>
+        <a class="jump-link" href="#module-5">M5</a>
+        <a class="jump-link" href="#module-6">M6</a>
+        <a class="jump-link" href="#module-7">M7</a>
+      </nav>
+    </div>
+  </div>
+
+  <main>
+    <div class="notation-bar">
+      <strong>Course Notation Standard:</strong>
+      <span>CT Signals: <span class="math-chip">x(t), y(t), h(t)</span></span>
+      <span>Convolution: <span class="math-chip">y(t) = x(t) * h(t)</span></span>
+      <span>ODE: <span class="math-chip">Q(D)y(t) = P(D)x(t)</span></span>
+      <span>Roots / Poles: <span class="math-chip">&lambda;<sub>i</sub> &rarr; p<sub>i</sub></span></span>
+      <span>DT Signals: <span class="math-chip">x[n], y[n]</span></span>
+      <span>Transforms: <span class="math-chip">X(&omega;), H(j&omega;), H(s)</span></span>
+    </div>
+
+    <!-- =====================================================================
+         HOW TO ACTIVATE A FUTURE DEMO LATER (10-second update):
+         1. Remove `is-planned` from the parent <section> if it now has a live demo.
+         2. Change `<article class="card coming-soon" data-status="coming-soon">`
+            to `<article class="card live" data-status="live">`.
+         3. Change the badge to `<span class="badge badge-live"><span class="pulse-dot"></span> Live</span>`.
+         4. Replace `<span class="btn-disabled">Coming Soon</span>` with:
+            `<a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/YOUR-FILE.html" target="_blank" rel="noopener">Launch Demo &rarr;</a>`
+         5. Add `has-live` to the matching M# jump link in the toolbar above.
+         The live demo counters update automatically via JavaScript.
+         ===================================================================== -->
+
+    <!-- MODULE 1 -->
+    <section class="module-section is-planned" id="module-1">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 1</span>
+          <h2>Introduction &amp; Signal Fundamentals</h2>
+        </div>
+        <span class="module-weeks">Weeks 1&ndash;2 &bull; Lab 1</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 1 Discussion</span>
+            </div>
+            <h3>Signal Transformation Sandbox</h3>
+            <p>
+              Step-by-step visual animation comparing shift-then-scale vs. scale-then-shift for x(at &minus; b), with live point-matching and audio time-scaling / time-reversal intuition.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">x(at &minus; b)</span>
+              <span class="topic-pill">Time Reversal</span>
+              <span class="topic-pill">Audio Scaling</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 2 (LIVE) -->
+    <section class="module-section" id="module-2">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 2</span>
+          <h2>Continuous-Time LTI Systems</h2>
+        </div>
+        <span class="module-weeks">Weeks 3&ndash;4 &bull; Lectures 05&ndash;08 &bull; Lab 2</span>
+      </div>
+      <div class="cards-grid">
+
+        <!-- M2 Demo 1: RLC Physical System Simulator -->
+        <article class="card live" data-status="live">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lectures 05&ndash;06</span>
+            </div>
+            <h3>Physical System Simulator: ZIR, ZSR &amp; Total Response</h3>
+            <p>
+              Interactive series RLC circuit and mechanical analog simulator with physical switches for initial energy y(0&minus;) and external input x(t), live superposition check, and exact analytical formula overlay.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">ZIR &amp; ZSR</span>
+              <span class="topic-pill">RLC Damping</span>
+              <span class="topic-pill">Superposition</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m2-rlc-simulation" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
+          </div>
+        </article>
+
+        <!-- M2 Demo 2: Characteristic Roots & Stability -->
+        <article class="card live" data-status="live">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lecture 06 &bull; Week 3 Discussion</span>
+            </div>
+            <h3>Characteristic Roots &amp; Stability Lab (v1)</h3>
+            <p>
+              Drag characteristic roots &lambda;<sub>i</sub> directly on the complex plane to see how real parts control decay rate, imaginary parts set oscillation frequency, and j&omega;-axis or RHP roots trigger instability.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">&lambda;-Plane</span>
+              <span class="topic-pill">BIBO &amp; Internal Stability</span>
+              <span class="topic-pill">Repeated Roots</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m2-roots-stability.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
+          </div>
+        </article>
+
+        <!-- M2 Demo 3: Convolution Explorer -->
+        <article class="card live" data-status="live">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lectures 07&ndash;08 &bull; Week 4 Discussion</span>
+            </div>
+            <h3>Convolution Explorer</h3>
+            <p>
+              Dynamic flip-shift-multiply-integrate visualizer for y(t) = x(t) * h(t). Verify the width property (T<sub>1</sub> + T<sub>2</sub>), commutativity, causality, and Room Impulse Response (RIR) reverb tails.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">x(t) * h(t)</span>
+              <span class="topic-pill">Width Property</span>
+              <span class="topic-pill">Audio RIR</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m2-convolution.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- MODULE 3 -->
+    <section class="module-section is-planned" id="module-3">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 3</span>
+          <h2>Fourier Series</h2>
+        </div>
+        <span class="module-weeks">Weeks 5&ndash;6</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 5 Discussion</span>
+            </div>
+            <h3>Fourier Series Synthesizer &amp; Gibbs Lab</h3>
+            <p>
+              Synthesize periodic waveforms from harmonic coefficients D<sub>n</sub> with Web Audio playback, live Parseval energy percentage, instrument timbre comparison, and Gibbs phenomenon visualization.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">Harmonics D<sub>n</sub></span>
+              <span class="topic-pill">Gibbs Phenomenon</span>
+              <span class="topic-pill">Web Audio</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 4 -->
+    <section class="module-section is-planned" id="module-4">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 4</span>
+          <h2>Fourier Transform &amp; Sampling</h2>
+        </div>
+        <span class="module-weeks">Weeks 7&ndash;10 &bull; Lab 3</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 9&ndash;10 Discussion</span>
+            </div>
+            <h3>Sampling &amp; Aliasing Simulator</h3>
+            <p>
+              Adjust signal frequency f<sub>0</sub> and sampling rate F<sub>s</sub> to observe time-domain reconstruction, spectral overlap, audible aliasing distortion, and STFT spectrograms for AI audio pipelines.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">Nyquist Rate</span>
+              <span class="topic-pill">Aliasing Audio</span>
+              <span class="topic-pill">X(&omega;) &amp; STFT</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 5 -->
+    <section class="module-section is-planned" id="module-5">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 5</span>
+          <h2>Laplace Transform &amp; Feedback Control</h2>
+        </div>
+        <span class="module-weeks">Weeks 11&ndash;12 &bull; Lab 4</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 12 Discussion</span>
+            </div>
+            <h3>s-Plane Pole-Zero &amp; Feedback Sandbox (v2)</h3>
+            <p>
+              Place poles p<sub>i</sub> = &lambda;<sub>i</sub> and zeros z<sub>i</sub> in the s-plane, link transfer functions H(s) to step/impulse responses, and sweep feedback gain K to observe closed-loop stability.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">H(s) Poles &amp; Zeros</span>
+              <span class="topic-pill">Feedback Gain K</span>
+              <span class="topic-pill">Step Response</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 6 -->
+    <section class="module-section is-planned" id="module-6">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 6</span>
+          <h2>Frequency Response &amp; Analog Filter Design</h2>
+        </div>
+        <span class="module-weeks">Weeks 13&ndash;14 &bull; Lab 5</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 13&ndash;14 Discussion</span>
+            </div>
+            <h3>Pole-Zero, Bode Plot &amp; Filter Design Lab (Full)</h3>
+            <p>
+              Interactive pole-zero placement with live magnitude/phase Bode plots H(j&omega;), nth-order Butterworth semicircles, and a 60 Hz ECG notch &amp; bandpass denoising showcase.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">Bode H(j&omega;)</span>
+              <span class="topic-pill">Butterworth</span>
+              <span class="topic-pill">60 Hz ECG Notch</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- MODULE 7 -->
+    <section class="module-section is-planned" id="module-7">
+      <div class="module-header">
+        <div class="module-title-wrap">
+          <span class="module-num">Module 7</span>
+          <h2>Discrete-Time Signals &amp; Systems</h2>
+        </div>
+        <span class="module-weeks">Week 15</span>
+      </div>
+      <div class="cards-grid">
+        <article class="card coming-soon" data-status="coming-soon">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-soon">Planned</span>
+              <span class="usage-tag">Week 15 Discussion</span>
+            </div>
+            <h3>Discrete-Time Bridge &amp; FIR Filter Explorer</h3>
+            <p>
+              Connect continuous sampling x[n] = x(nT<sub>s</sub>) to discrete-time sequences, Z-transform concepts, and Kaiser window FIR filtering as a direct bridge to ECE 4131 (DSP).
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">x[n] = x(nT<sub>s</sub>)</span>
+              <span class="topic-pill">FIR Filtering</span>
+              <span class="topic-pill">Bridge to DSP</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>UConn ECE 3101: Signals &amp; Systems</strong> &mdash; Department of Electrical and Computer Engineering</p>
+    <p>Hosted on GitHub Pages for classroom projection &amp; student exploration. Course assignments and MATLAB Live Scripts (.mlx) are distributed via HuskyCT.</p>
+  </footer>
+
+  <script>
+    (function () {
+      const buttons = document.querySelectorAll('.filter-btn');
+      const cards = document.querySelectorAll('.card');
+      const sections = document.querySelectorAll('.module-section');
+
+      // Auto-update live demo counters so future edits require zero JS changes
+      const liveTotal = document.querySelectorAll('.card[data-status="live"]').length;
+      const heroCount = document.getElementById('live-count-label');
+      const btnCount = document.getElementById('btn-live-count');
+      if (heroCount) heroCount.textContent = liveTotal + (liveTotal === 1 ? ' Live Demo' : ' Live Demos');
+      if (btnCount) btnCount.textContent = liveTotal;
+
+      function applyFilter(filter) {
+        cards.forEach(function (card) {
+          const status = card.getAttribute('data-status');
+          const visible = filter === 'all' || status === filter;
+          card.classList.toggle('hidden', !visible);
+        });
+
+        sections.forEach(function (section) {
+          const visibleCards = section.querySelectorAll('.card:not(.hidden)').length;
+          section.classList.toggle('hidden', visibleCards === 0);
+        });
+      }
+
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          buttons.forEach(function (b) { b.classList.remove('active'); });
+          btn.classList.add('active');
+          applyFilter(btn.getAttribute('data-filter'));
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
