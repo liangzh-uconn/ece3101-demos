@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECE 3101: Physical System Lab — ZIR, ZSR &amp; Total Response</title>
+<style>
+:root{color-scheme:dark;--bg:#090f19;--card:#111d2c;--edge:#2b3a4e;--muted:#abbcd0;--ink:#f2f6fc;--mint:#46e4ca;--blue:#72b5ff;--gold:#ffd06a;--pink:#ff94ca;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit;accent-color:var(--mint)}
+button,select{border:1px solid transparent;background:transparent;cursor:pointer;border-radius:7px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap;font-weight:600;transition:background .14s,color .14s}
+button:hover,select:hover{background:#25374c;color:white}
+button:focus-visible,input:focus-visible,select:focus-visible,[tabindex]:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button svg,.icon{width:19px;height:19px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-weight:650;letter-spacing:-.02em}
+h2{font-size:18px;display:flex;align-items:center;gap:10px}
+sub,sup{line-height:0}
+[hidden]{display:none!important}
+main{width:min(100%,1800px);margin:auto;padding:0 clamp(14px,2.1vw,40px) 16px}
+header,.bar,.flex,.controls,.panelhead,.seg,.brand,.modes,.stats,.chhead,.linekey{display:flex;align-items:center}
+header,.bar,.panelhead,.chhead{justify-content:space-between}
+header{gap:12px;height:76px;border-bottom:1px solid var(--edge)}
+.brand{gap:13px}
+.logo{width:42px;height:42px;flex:none}
+h1{font-size:clamp(21px,1.8vw,32px);line-height:1.2}
+.course{font-size:12px;color:var(--mint);letter-spacing:.13em;font-weight:750;text-transform:uppercase;margin-bottom:3px}
+.seg{padding:4px;border:1px solid var(--edge);background:#0a1321;border-radius:10px;gap:3px}
+.seg button{padding:8px 14px;color:#b9c9dc;font-size:14px}
+.seg button[aria-pressed=true]{background:#203a44;color:#73f8e0;border-color:#337267}
+.seg button:hover{color:white}
+.bar{gap:16px;height:74px}
+.modes button{padding:9px clamp(10px,1vw,18px)}
+.controls{gap:10px;flex:1;justify-content:flex-end}
+.tool{background:#182539;border:1px solid #32445a;height:39px;padding:0 11px}
+#play{width:100px;color:#032421;background:var(--mint);border:0}
+#play:hover{background:#83f8e7}
+#loop{color:var(--muted)}
+#loop[aria-pressed=true]{color:var(--mint);background:#123237;border-color:#27625a}
+select{background:#182539;color:var(--ink);font-size:14px;padding:5px;min-height:36px;border-color:#32445a}
+#time{font:600 16px var(--mono);white-space:nowrap}
+#seek{width:clamp(80px,12vw,230px);margin:0 5px;min-width:54px}
+.workspace{display:grid;grid-template-columns:minmax(430px,42fr) minmax(0,58fr);gap:16px;min-height:clamp(625px,calc(100dvh - 166px),1000px)}
+.left{display:grid;grid-template-rows:minmax(345px,1.25fr) minmax(268px,1fr);gap:14px}
+.panel{border:1px solid var(--edge);background:var(--card);border-radius:14px;overflow:hidden;min-width:0}
+.panelhead{padding:0 19px;min-height:50px;gap:10px}
+.panelhead .icon{color:var(--muted);width:21px;height:21px}
+#physical{display:flex;flex-direction:column;background-color:#101d2d;background-image:radial-gradient(#25364c 1px,transparent 1px);background-size:17px 17px}
+#physical .panelhead{background:#111d2cee}
+#status{display:flex;gap:8px;align-items:center;font-size:14px;color:var(--mint);font-weight:600;white-space:nowrap}
+#status:before{content:"";background:currentColor;width:7px;height:7px;border-radius:100%;box-shadow:0 0 10px currentColor}
+#diagram{flex:1;position:relative;min-height:190px}
+#diagram>svg{position:absolute;width:100%;height:100%;left:0;top:0;display:block}
+.wire{fill:none;stroke:#b2c7df;stroke-width:3.5;stroke-linejoin:round;stroke-linecap:round}
+#diagram text{fill:#e7f1ff;font-weight:550;font-size:17px;text-anchor:middle}
+#diagram .accent{fill:var(--mint)}
+#diagram .amber{fill:var(--gold)}
+#diagram .blue{fill:var(--blue)}
+#diagram .dim{fill:#a8bbd1;font-weight:500;font-size:15px}
+#diagram .value{font:600 22px var(--mono)}
+#diagram .large{font-size:26px}
+.switches{display:grid;grid-template-columns:1fr 1fr;padding:10px 15px 15px;gap:10px}
+.switch{background:#0b1624;border:1px solid #35485d;padding:10px 12px;gap:10px;justify-content:flex-start;text-align:left;font-size:14px;white-space:normal}
+.switch small{display:block;font:600 12px/1.5 Arial,sans-serif;color:var(--muted)}
+.switch[aria-checked=true] small{color:var(--switch)}
+.switch[aria-checked=true]{border-color:color-mix(in srgb,var(--switch) 43%,#172638)}
+.lever{width:40px;height:23px;border-radius:18px;background:#485871;display:flex;align-items:center;padding:3px;flex:none}
+.lever:after{content:"";width:17px;height:17px;display:block;background:#edf6ff;border-radius:100%;transition:transform .15s;box-shadow:0 1px 4px #0005}
+[aria-checked=true] .lever{background:var(--switch)}
+[aria-checked=true] .lever:after{transform:translateX(17px);background:#0b1724}
+.params{display:flex;flex-direction:column}
+.params .panelhead{min-height:46px}
+#defaults{padding:6px;color:var(--muted);font-size:13px}
+#params{display:grid;grid-template-rows:1.22fr 1fr 1fr 1fr;flex:1;padding:0 19px 7px}
+.param{display:grid;grid-template-columns:32% minmax(60px,1fr) 95px;gap:14px;align-items:center;font-weight:550}
+.param label{font-size:14px}
+.param output{text-align:right;color:var(--ink);font:600 15px var(--mono);white-space:nowrap}
+.param output span{color:var(--muted);font-size:13px;font-weight:400}
+.track{position:relative;display:flex;align-items:center}
+input[type=range]{appearance:none;-webkit-appearance:none;height:24px;width:100%;cursor:pointer;margin:0;background:transparent;--fill:var(--mint);--bar:linear-gradient(to right,var(--fill) 0 var(--pct),#394b63 var(--pct) 100%)}
+input[type=range]::-webkit-slider-runnable-track{background:var(--bar);height:5px;border-radius:8px}
+input[type=range]::-moz-range-track{background:var(--bar);height:5px;border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;height:16px;width:16px;border-radius:50%;background:var(--fill);border:2px solid #e6fff9;margin-top:-5.5px;box-shadow:0 0 0 3px #08122155}
+input[type=range]::-moz-range-thumb{height:13px;width:13px;border-radius:50%;background:var(--fill);border:2px solid #e6fff9}
+#critical{position:absolute;top:19px;left:47.37%;transform:translateX(-50%);font-size:12px;color:var(--gold);padding:0 4px;line-height:17px;white-space:nowrap}
+#critical:after{content:"";width:2px;height:8px;position:absolute;bottom:100%;left:50%;background:var(--gold);pointer-events:none}
+#critical:hover{text-decoration:underline}
+.eq{padding:10px 16px;display:flex;justify-content:space-between;gap:6px;background:#0c1725;border-top:1px solid var(--edge);align-items:center;font-size:16px}
+.eq span:first-child{font-size:13px;font-weight:600;color:var(--muted)}
+.math{font-family:Cambria,"Times New Roman",serif;font-size:1.13em;letter-spacing:.012em}
+.scope{background:#0a1320;display:flex;flex-direction:column}
+.scope>.panelhead{background:var(--card);border-bottom:1px solid var(--edge);flex-wrap:wrap;padding-top:8px;padding-bottom:8px}
+#exactLabel{display:flex;gap:8px;font-size:14px;cursor:pointer;align-items:center;color:#dce7f5;font-weight:550}
+#exact{width:17px;height:17px;margin:0;accent-color:var(--pink)}
+#exactLabel:has(:checked){color:var(--pink)}
+#channels{display:flex;flex-direction:column;flex:1;padding:0 18px;min-height:0;touch-action:pan-y}
+.channel{display:flex;flex-direction:column;flex:1;min-height:138px;padding:0 0 6px}
+.channel+.channel{border-top:1px solid var(--edge)}
+.chhead{height:45px;gap:8px;padding-left:4px}
+.chhead h3{font-size:16px;display:flex;gap:9px;align-items:center;white-space:nowrap}
+.chhead h3 .math{color:var(--trace);font-size:18px;font-weight:500}
+.chhead h3:before,.linekey:before{content:"";width:26px;height:0;border-top:3px solid var(--trace);border-radius:2px}
+.chhead output{font:600 17px var(--mono);color:var(--trace);white-space:nowrap}
+.linekey{margin-right:auto;margin-left:14px;font:17px Cambria,'Times New Roman',serif;color:var(--gold);gap:7px}
+.linekey:before{border-top:3px dashed currentColor}
+.plot{position:relative;flex:1;cursor:crosshair;min-height:80px;touch-action:none}
+canvas{width:100%;height:100%;position:absolute;inset:0;display:block}
+#axis{height:33px;position:relative}
+#board{background:#121e2f;border-top:1px solid var(--edge);padding:10px 18px 12px}
+#board .flex{justify-content:space-between;gap:6px;flex-wrap:wrap;color:var(--pink);font-size:14px;font-weight:600}
+#err{font:13px var(--mono);color:#c9d8e9}
+#roots{font-weight:600;color:#dceaff;font-size:15px;margin:6px 0}
+.formula{font:17px/1.5 Cambria,"Times New Roman",serif;overflow-wrap:anywhere}
+.formula b{color:var(--trace);font-weight:600}
+#board .flex:before{display:none}
+@media(min-width:1550px){.param label,#exactLabel,.seg button,.switch{font-size:16px}.chhead h3,h2{font-size:20px}.chhead{height:54px}.param output,.formula{font-size:18px}.param{grid-template-columns:32% 1fr 116px}.panelhead{min-height:60px}}
+@media(max-width:1250px){.seg button{padding:8px 10px;font-size:13px}.controls{gap:6px}.tool{padding:0 8px}.bar{gap:10px}#play{width:84px}#seek{width:10vw}.switch{font-size:13px;gap:7px;padding:9px}.param{gap:10px;grid-template-columns:32% 1fr 88px}.chhead h3{font-size:15px}.panelhead{padding:0 14px}#status{font-size:13px}.linekey{margin-left:5px}#params{padding:0 15px 9px}}
+@media(max-height:800px) and (min-width:981px){header{height:63px}.bar{height:61px}.workspace{min-height:max(550px,calc(100dvh - 134px));gap:12px}.left{grid-template-rows:minmax(300px,1.28fr) minmax(234px,1fr);gap:10px}.panelhead{min-height:42px}.params .panelhead{min-height:40px}.switches{padding:6px 12px 10px}.switch{padding:6px 10px}.eq{padding:6px 14px}.chhead{height:38px}#diagram{min-height:170px}main{padding-bottom:9px}#critical{top:18px}.channel{min-height:120px}.plot{min-height:75px}.formula{font-size:16px}#board{padding:7px 14px}.param:first-child{margin-top:-7px}}
+@media(max-width:1100px){.seg button{padding:8px}.modes svg{display:none}.workspace{grid-template-columns:43fr 57fr}.switches{padding-left:9px;padding-right:9px;gap:6px}#status{font-size:12px}.switch{font-size:12px}#exactLabel{font-size:13px}.param label{font-size:13px}.param{gap:7px}h2{font-size:16px}.eq{font-size:14px}.chhead h3{font-size:14px}#channels{padding:0 12px}.chhead output{font-size:15px}.linekey{font-size:15px}.seg{gap:1px}#seek{width:7vw}.panelhead{gap:5px}.lever{width:34px;height:20px}.lever:after{width:14px;height:14px}[aria-checked=true] .lever:after{transform:translateX(14px)}}
+@media(max-width:980px){header,.bar{height:auto;padding:12px 0;flex-wrap:wrap;gap:10px}header{justify-content:center}.bar,.controls{justify-content:center}.controls{flex:1 1 100%}#seek{width:auto;max-width:300px;flex:1}.workspace{display:flex;flex-direction:column;min-height:0}.left{grid-template-rows:auto auto}.scope{min-height:625px}.channel{min-height:172px}#diagram{height:clamp(165px,40vw,300px);flex:auto}.params{min-height:265px}.bar{position:sticky;top:0;background:var(--bg);z-index:3}.switch{font-size:14px}.modes{width:100%;max-width:700px}.modes button{flex:auto}.param label{font-size:15px}.param{grid-template-columns:32% 1fr 96px}.panelhead{min-height:44px}.seg button{padding:8px 10px}.brand{text-align:left}.chhead h3{font-size:16px}}
+@media(max-width:570px){main{padding:0 8px 10px}h1{font-size:18px}.logo{width:33px}.brand{gap:8px}.course{font-size:10px}.modes{display:grid;grid-template-columns:1fr 1.4fr}.modes button{font-size:12px;padding:6px 2px}.controls{gap:5px}.tool{font-size:12px;padding:0 6px;height:34px;gap:4px}#play{width:70px}#time{font-size:13px}.tool svg{width:15px}#seek{margin:0 2px;min-width:26px}.panelhead,.eq{padding-left:10px;padding-right:10px}.param label{font-size:13px}.param output{font-size:13px}.param{grid-template-columns:30% 1fr 78px}.switch{padding:7px;gap:6px;font-size:12px}.switch small{font-size:11px}#params{padding:0 10px 10px}.eq span:first-child{display:none}.eq{justify-content:center}.chhead h3{font-size:13px;gap:4px}.chhead h3:before,.linekey:before{width:15px}.chhead h3 .math,.linekey{font-size:14px}.chhead output{font-size:13px}.linekey{gap:3px;margin:0}.chhead{gap:4px}.scope>.panelhead{gap:7px}.scope{min-height:600px}.bar{padding:7px 0;gap:6px}.panelhead .icon{display:none}.formula{font-size:16px}#status{font-size:11px}#physical h2{font-size:15px}#critical{font-size:10px}}
+
+@media(max-width:980px){.controls{min-width:0}#seek{width:0;flex:1 1 0}}
+@media(max-width:570px){select{font-size:12px;padding:2px;min-height:34px}.switch{white-space:normal}.modes button{white-space:normal}.track{min-width:0}}
+@media(max-width:365px){.seg button{font-size:11px;padding-left:5px;padding-right:5px}.switch{flex-direction:column;align-items:start}.panelhead{flex-wrap:wrap}.param{grid-template-columns:30% minmax(45px,1fr) 72px}.chhead h3{white-space:normal}.linekey:before{display:none}.linekey{font-size:12px}#time{font-size:11px}#critical{font-size:9px}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="wave" viewBox="0 0 24 24"><path d="M1 12h3c3 0 3-9 6-9s2 18 5 18 3-9 5-9h3"/></symbol>
+<symbol id="circuit" viewBox="0 0 24 24"><path d="M2 8h4l2-4 4 8 3-8 3 4h4v11H2z"/></symbol>
+<symbol id="springIcon" viewBox="0 0 24 24"><path d="M2 5v14M2 12h2l2-5 3 10 2-5h3"/><rect x="14" y="6" width="8" height="12" rx="1"/></symbol>
+<symbol id="tune" viewBox="0 0 24 24"><path d="M3 6h6m4 0h8M3 18h11m4 0h3M3 12h2m4 0h12"/><circle cx="11" cy="6" r="2"/><circle cx="7" cy="12" r="2"/><circle cx="16" cy="18" r="2"/></symbol>
+<symbol id="resetIcon" viewBox="0 0 24 24"><path d="M3 10a9 9 0 1 1 2 8M3 4v6h6"/></symbol>
+<symbol id="scopeIcon" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M5 12h3l2-5 4 10 2-5h3"/></symbol>
+<symbol id="layers" viewBox="0 0 24 24"><path d="m2 7 10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5"/></symbol>
+</defs></svg>
+<main>
+<header>
+<div class="brand"><svg class="logo" viewBox="0 0 44 44" aria-hidden="true"><rect width="42" height="42" x="1" y="1" rx="11" fill="#113439" stroke="#297673"/><use href="#wave" x="5" y="5" width="34" height="34" stroke="#57f4d7" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+<div><div class="course">UConn &nbsp; / &nbsp; ECE 3101</div><h1>Physical System Lab <span style="font-weight:450;color:#c5d1e3">— ZIR, ZSR &amp; Total Response</span></h1></div></div>
+<div class="seg" role="group" aria-label="Physical view">
+<button id="rlc" aria-pressed="true"><svg><use href="#circuit"/></svg>Series RLC</button>
+<button id="mech" aria-pressed="false"><svg><use href="#springIcon"/></svg>Mass–spring–damper</button></div>
+</header>
+<div class="bar">
+<div class="seg modes" role="group" aria-label="Response mode">
+<button data-mode="zir">ZIR Only</button><button data-mode="zsr">ZSR Only</button><button data-mode="total">Total Response</button>
+<button data-mode="compare" aria-pressed="true"><svg><use href="#layers"/></svg>Compare All 3 + Superposition</button></div>
+<div class="controls">
+<button id="play" class="tool" title="Play or pause (Space)"><svg viewBox="0 0 24 24"><path id="playIcon" fill="currentColor" stroke="none" d="M6 3 21 12 6 21Z"/></svg><span>Play</span></button>
+<button id="reset" class="tool" title="Reset time to zero" aria-label="Reset time to zero"><svg><use href="#resetIcon"/></svg></button>
+<input id="seek" aria-label="Simulation time in seconds" type="range" min="0" max="3" step="0.001" value="0.4">
+<output id="time" for="seek" aria-label="Time in seconds">0.400 s</output>
+<select id="speed" aria-label="Playback speed"><option value=".25">0.25×</option><option value=".5" selected>0.5×</option><option value="1">1×</option><option value="2">2×</option></select>
+<button id="loop" class="tool" aria-label="Loop playback" title="Loop playback" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 11V8q0-3 3-3h14l-3-3m3 3-3 3M21 13v3q0 3-3 3H4l3 3m-3-3 3-3"/></svg></button>
+</div></div>
+<div class="workspace">
+<div class="left">
+<section class="panel" id="physical">
+<div class="panelhead"><h2 id="modelName">Series RLC circuit</h2><span id="status"></span></div>
+<div id="diagram">
+<svg id="electric" viewBox="0 0 560 242" role="img" aria-label="Series RLC circuit with current arrows and a signed capacitor voltage gauge">
+<defs>
+<filter id="glow" x="-100%" y="-100%" width="300%" height="300%"><feGaussianBlur stdDeviation="3.5"/></filter>
+<linearGradient id="sourceTint" x2="0" y2="1"><stop stop-color="#423524"/><stop offset="1" stop-color="#1c242b"/></linearGradient>
+</defs>
+<g class="wire">
+<path d="M80 105V54H144M256 54H308M420 54H468V124M468 146V215H80V165"/>
+<path id="zigzag" stroke="#ffcf68" d="M144 54h8l8-14 16 28 16-28 16 28 16-28 16 28 8-14h8"/>
+<path stroke="#80baff" d="M308 54a14 14 0 0 1 28 0 14 14 0 0 1 28 0 14 14 0 0 1 28 0 14 14 0 0 1 28 0"/>
+<circle cx="80" cy="135" r="30" stroke="#ffd06a" fill="url(#sourceTint)" id="sourceCircle"/>
+<path d="M73 122h14M80 115v14M73 148h14" stroke="#ffd06a" id="polarity"/>
+<path id="shortWire" d="M80 105v60" stroke="#b2c7df"/>
+<path d="M435 124H501M435 146H501" stroke="#49e9cf" stroke-width="6"/>
+</g>
+<g id="arrows" fill="#ffe498"></g>
+<g fill="#dbeaff"><circle cx="80" cy="54" r="4"/><circle cx="468" cy="54" r="4"/><circle cx="80" cy="215" r="4"/><circle cx="468" cy="215" r="4"/></g>
+<g id="resistor" role="switch" tabindex="0" aria-label="Resistor in circuit" aria-checked="true" style="cursor:pointer">
+<title>Click to bypass or restore the resistor.</title>
+<rect x="126" y="2" width="148" height="29" rx="9" fill="#322b22" stroke="#947641"/>
+<path d="M145 8v8m-5-5a7 7 0 1 0 10 0" fill="none" stroke="#ffd06a" stroke-width="2" stroke-linecap="round"/>
+<text id="Rlabel" x="211" y="23" class="amber"></text>
+<rect x="144" y="31" width="112" height="42" fill="transparent"/>
+<path id="bypassWire" d="M144 54H256" stroke="#b2c7df" stroke-width="3.5" hidden/>
+</g><text x="364" y="23" class="blue">L = 1 H</text>
+<text x="40" y="92" class="amber" id="sourceLabel">x(t)</text><text x="40" y="190" class="amber" id="xVal"></text>
+<text x="402" y="89" class="accent">C = 0.01 F</text>
+<text x="418" y="126" class="accent">+</text><text x="418" y="151" class="accent">−</text>
+<text x="418" y="181" class="accent">v<tspan baseline-shift="sub" font-size="12">C</tspan>(t)</text>
+<rect x="519" y="72" width="14" height="126" rx="6" fill="#08131f" stroke="#466479"/>
+<rect id="chargeGlow" x="521" width="10" rx="3" filter="url(#glow)"/><rect id="charge" x="521" width="10" rx="3"/>
+<path d="M516 135h20" stroke="#d6ebff" stroke-width="1.5"/><text x="546" y="83" class="dim">+</text><text x="546" y="195" class="dim">−</text>
+<text x="209" y="119" class="dim">Current i(t)</text><text x="209" y="151" class="value blue" id="iVal"></text>
+<path d="M277 104v58" stroke="#3b5066"/>
+<text x="346" y="119" class="dim">Output y(t)</text><text x="346" y="151" class="value accent" id="yVal"></text>
+</svg>
+<svg id="mechanical" hidden viewBox="0 0 560 242" role="img" aria-label="Equivalent mechanical system with a moving mass, spring, damper and applied force">
+<defs>
+<pattern id="wall" width="9" height="9" patternUnits="userSpaceOnUse"><path d="M0 9 9 0" stroke="#92abc8" stroke-width="2"/></pattern>
+<linearGradient id="block" x2=".2" y2="1"><stop stop-color="#386783"/><stop offset="1" stop-color="#183449"/></linearGradient>
+</defs>
+<text x="126" y="25" class="blue">k = 100 N/m</text><text x="338" y="25" id="forceLabel" class="amber"></text>
+<path d="M18 50H38V179H535V192H18Z" fill="url(#wall)"/>
+<path d="M38 50V179H535" class="wire"/>
+<path d="M287 40V178" stroke="#bcd0df" stroke-dasharray="5 5" stroke-width="1.5"/>
+<path id="spring" class="wire" stroke-width="4" style="stroke:var(--blue)"/>
+<g class="wire" id="dashpot"><path d="M38 135H72M132 120H72V150H132"/><path id="piston" stroke="#4ee4cf"/></g>
+<g id="damper" role="switch" tabindex="0" aria-label="Damper engaged" aria-checked="true" style="cursor:pointer">
+<title>Click to disengage or restore the damper.</title>
+<rect x="44" y="154" width="140" height="22" rx="6" fill="#18293a" stroke="#526d87"/>
+<text id="bLabel" x="117" y="170" class="dim"></text></g>
+<g id="mass"><rect x="-46" y="61" width="92" height="106" rx="8" fill="url(#block)" stroke="#87cbff" stroke-width="2"/>
+<path d="M-40 72V68H40V72" fill="none" stroke="#ffffff44" stroke-width="3"/>
+<circle cx="-26" cy="172" r="6" stroke="#a7bfd6" fill="#243347" stroke-width="2"/>
+<circle cx="26" cy="172" r="6" stroke="#a7bfd6" fill="#243347" stroke-width="2"/>
+<text x="0" y="104">m = 1 kg</text><text class="accent" x="0" y="134">y(t)</text>
+<path id="force" fill="#ffd06a"/></g>
+<path id="offset" fill="none" stroke="#49ebd4" stroke-width="3"/>
+<text id="position" x="138" y="232" class="accent"></text><text id="velocity" x="406" y="232" class="blue"></text>
+</svg>
+</div>
+<div class="switches">
+<button class="switch" role="switch" aria-checked="true" id="inputSwitch" style="--switch:var(--gold)"><span class="lever"></span><span>External Input x(t)<small>ON</small></span></button>
+<button class="switch" role="switch" aria-checked="true" id="energySwitch" style="--switch:var(--mint)"><span class="lever"></span><span>Initial Energy y(0⁻)<small>ON</small></span></button>
+</div></section>
+<section class="panel params">
+<div class="panelhead"><h2><svg class="icon"><use href="#tune"/></svg>System parameters</h2><button id="defaults"><svg><use href="#resetIcon"/></svg>Restore defaults</button></div>
+<div id="params"></div>
+<div class="eq"><span>Normalized ODE</span><span class="math" id="ode"></span></div>
+</section>
+</div>
+<section class="panel scope">
+<div class="panelhead"><h2><svg class="icon"><use href="#scopeIcon"/></svg>Oscilloscope</h2><label id="exactLabel"><input type="checkbox" id="exact">Overlay Exact Analytical Board Formula</label></div>
+<div id="channels"></div>
+<div id="board" hidden>
+<div class="flex"><span>┄ &nbsp;Exact solutions · t ≥ 0</span><output id="err"></output></div>
+<div id="roots"></div><div id="formulas"></div>
+</div>
+</section></div>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const setText = (id,value) => {$(id).textContent=value};
+const svgNS='http://www.w3.org/2000/svg';
+const colors=['#72b5ff','#46e4ca','#f1f6ff'], gold='#ffd06a', pink='#ff94ca';
+const duration=3, h=0.005, N=600;
+const params=[
+ ['R','Resistance R','Damping b',2,40,0.1,4,'Ω','N·s/m'],
+ ['y0','Initial voltage y(0⁻)','Initial position y(0⁻)',-5,5,0.1,2,'V','m'],
+ ['v0','Initial slope y′(0⁻)','Initial velocity y′(0⁻)',-20,20,0.1,0,'V/s','m/s'],
+ ['amp','Step amplitude Aᵢₙ','Step amplitude Aᵢₙ',0,5,0.1,3,'V','m']
+];
+let bypass=false,mechanical=false,mode='compare',inputOn=true,energyOn=true, now=0.4,playing=false,loop=true;
+let R,y0,v0,amp,alpha,regime,unit,series,exactSeries,velocity,scale,chargeMax;
+const fmt=(v,n=2)=> (Math.abs(v)<0.5*10**(-n)?0:v).toFixed(n).replace('-','−');
+const num=v=> String(+v.toFixed(5)).replace('-','−');
+function fill(slider){
+ slider.style.setProperty('--pct',100*(slider.value-slider.min)/(slider.max-slider.min)+'%');
+}
+for(const [id,name,alt,min,max,step,value] of params){
+ const row=document.createElement('div');row.className='param';
+ row.innerHTML='<label for="'+id+'" id="'+id+'Name">'+name+'</label><div class="track"><input type="range" id="'+id+'" min="'+min+'" max="'+max+'" step="'+step+'" value="'+value+'">'+(id==='R'?'<button id="critical" title="Set critical damping (R = 20 Ω or b = 20 N·s/m, ζ = 1.0)">20 · Critical</button>':'')+'</div><output for="'+id+'" id="'+id+'Out"></output>';
+ $('params').append(row);$(id).oninput=()=>{if(id==='R')bypass=false;recompute()};
+}
+for(const id of ['resistor','damper']){
+ const device=$(id);
+ device.onclick=()=>{bypass=!bypass;recompute()};
+ device.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();e.stopPropagation();if(!e.repeat)device.onclick()}};
+}
+$('critical').onclick=()=>{bypass=false;$('R').value=20;recompute()};
+$('defaults').onclick=()=>{bypass=false;for(const p of params)$(p[0]).value=p[6];recompute()};
+const channelNames=['Zero-input response','Zero-state response','Total response'];
+const symbols=['y<sub>0</sub>','y<sub>zsr</sub>','y'];
+const channels=channelNames.map((name,i)=>{
+ const div=document.createElement('section');div.className='channel';div.style.setProperty('--trace',colors[i]);
+ div.innerHTML='<div class="chhead"><h3>'+name+' <span class="math">'+symbols[i]+'(t)</span></h3>'+(i===2?'<span class="linekey"><span>y<sub>0</sub> + y<sub>zsr</sub></span></span>':'')+'<output id="read'+i+'"></output></div><div class="plot"><canvas aria-hidden="true"></canvas><canvas role="img" aria-label="'+name+' against time. Drag to change the time cursor."></canvas></div>';
+ $('channels').append(div);
+ const plot=div.lastElementChild;
+ return {div,plot,base:plot.firstChild,overlay:plot.lastChild};
+});
+$('channels').insertAdjacentHTML('beforeend','<div id="axis"><canvas aria-label="Time in seconds from zero to three"></canvas></div>');
+const arrows=Array.from({length:12},()=>{
+ const arrow=document.createElementNS(svgNS,'path');
+ arrow.setAttribute('d','M-6 -6L7 0 -6 6 -3 0Z');$('arrows').append(arrow);return arrow;
+});
+// Physical states are y and v = dy/dt. The normalized forcing is 100 x(t).
+// Integrate each experiment separately with fourth-order Runge–Kutta.
+function simulate(y,v,a){
+ const Y=new Float64Array(N+1), V=new Float64Array(N+1);
+ const accel=(u,w)=>100*(a-u)-R*w;
+ for(let j=0;j<=N;j++){
+  Y[j]=y;V[j]=v;
+  const k1=v, l1=accel(y,v);
+  const k2=v+h*l1/2, l2=accel(y+h*k1/2,k2);
+  const k3=v+h*l2/2, l3=accel(y+h*k2/2,k3);
+  const k4=v+h*l3, l4=accel(y+h*k3,k4);
+  y+=h*(k1+2*k2+2*k3+k4)/6;
+  v+=h*(l1+2*l2+2*l3+l4)/6;
+ }
+ return {Y,V};
+}
+// For a constant step a, the transient y - a solves the homogeneous equation.
+// The coefficients below drive both the displayed formulas and their samples.
+function analytical(y,v,a){
+ const u=y-a, signed=z=>z<0?' − '+num(-z):' + '+num(z);
+ const exp=z=>z===0?'':'e<sup>'+num(z)+'t</sup>';
+ const plus=a?num(a)+' + ':'';
+ let evaluate,formula;
+ if(regime===0){
+  const c=v+alpha*u;
+  evaluate=t=>a+Math.exp(-alpha*t)*(u+c*t);
+  formula=plus+exp(-alpha)+'['+num(u)+signed(c)+'t]';
+ }else if(regime<0){
+  const w=Math.sqrt(100-alpha*alpha), c=(v+alpha*u)/w;
+  evaluate=t=>a+Math.exp(-alpha*t)*(u*Math.cos(w*t)+c*Math.sin(w*t));
+  formula=plus+exp(-alpha)+'['+num(u)+' cos('+num(w)+'t)'+signed(c)+' sin('+num(w)+'t)]';
+ }else{
+  const d=Math.sqrt(alpha*alpha-100), r1=-alpha+d,r2=-alpha-d;
+  const c1=(v-r2*u)/(r1-r2), c2=u-c1;
+  evaluate=t=>a+c1*Math.exp(r1*t)+c2*Math.exp(r2*t);
+  formula=(a?num(a)+signed(c1):num(c1))+exp(r1)+signed(c2)+exp(r2);
+ }
+ if(!u&&!v)formula=num(a);
+ return {formula,Y:Float64Array.from({length:N+1},(_,j)=>evaluate(j*h))};
+}
+function recompute(){
+ R=bypass?0:+$('R').value; alpha=R/2; unit=mechanical?'m':'V';
+ y0=energyOn?+$('y0').value:0;v0=energyOn?+$('v0').value:0;amp=inputOn?+$('amp').value:0;
+ regime=Math.abs(alpha-10)<1e-6?0:Math.sign(alpha-10);
+ const ratio=alpha/10;
+ setText('status',[bypass?'Undamped':'Underdamped','Critically damped','Overdamped'][regime+1]+'  ·  ζ = '+(Number.isInteger(ratio*100)?ratio.toFixed(2):num(ratio)));
+ $('status').style.color=[colors[1],gold,colors[0]][regime+1];
+ for(const p of params){
+  const id=p[0],el=$(id),units=p[mechanical?8:7],val=+el.value;
+  fill(el);setText(id+'Name',p[mechanical?2:1]);
+  $(id+'Out').innerHTML=fmt(id==='R'&&bypass?0:val,id==='R'&&Number.isInteger(val)?0:1)+' <span>'+units+'</span>';
+  const inactive=(id==='R'&&bypass)||(id==='amp'&&!inputOn)||((id==='v0'||id==='y0')&&!energyOn);
+  el.style.setProperty('--fill',inactive?'#91a1b9':colors[1]);
+  el.setAttribute('aria-valuetext',val+' '+units+(inactive?', switch off':''));
+ }
+ setText('modelName',mechanical?'Mass–spring–damper':'Series RLC circuit');
+ $('electric').toggleAttribute('hidden',mechanical);
+ $('mechanical').toggleAttribute('hidden',!mechanical);
+ setText('ode','(D²'+(R?' + '+R+'D':'')+' + 100) y(t) = 100 x(t)   ·   a₀ = 1');
+ for(const id of ['resistor','damper'])$(id).setAttribute('aria-checked',!bypass);
+ $('bypassWire').toggleAttribute('hidden',!bypass);
+ $('zigzag').toggleAttribute('hidden',bypass);
+ $('dashpot').style.opacity=bypass?0.2:1;
+ setText('Rlabel',bypass?'Bypassed':'R = '+R+' Ω');setText('xVal',num(amp)+' V');
+ setText('sourceLabel',inputOn?'x(t)':'Short');
+ $('polarity').style.display=$('sourceCircle').style.display=inputOn?'':'none';
+ $('shortWire').style.display=inputOn?'none':'';
+ setText('forceLabel','Applied force = 100 x(t) = '+num(100*amp)+' N');
+ setText('bLabel',bypass?'Disengaged':'b = '+R+' N·s/m');
+ for(const [id,on,off] of [['inputSwitch',inputOn,mechanical?'Force set to 0':'Shorted to 0'],['energySwitch',energyOn,mechanical?'At rest at 0':'Discharged to 0']]){
+  $(id).setAttribute('aria-checked',on);$(id).querySelector('small').textContent=on?'ON':off;
+ }
+ $('energySwitch').title='Set both initial conditions to their slider values or to zero.';
+ $('rlc').setAttribute('aria-pressed',!mechanical);$('mech').setAttribute('aria-pressed',mechanical);
+ document.querySelectorAll('[data-mode]').forEach(b=>b.setAttribute('aria-pressed',mode===b.dataset.mode));
+ const selected=['zir','zsr','total'].indexOf(mode);
+ channels.forEach((ch,i)=>ch.div.hidden=mode!=='compare'&&i!==(selected<0?2:selected));
+ const total=simulate(y0,v0,amp);
+ series=[simulate(y0,v0,0).Y,simulate(0,0,amp).Y,total.Y];
+ velocity=total.V;
+ const exact=[analytical(y0,v0,0),analytical(0,0,amp),analytical(y0,v0,amp)];
+ exactSeries=exact.map(e=>e.Y);
+ const d=Math.sqrt(Math.abs(alpha*alpha-100));
+ const roots=regime<0?'λ₁ = '+num(-alpha)+' + '+num(d)+'i,   λ₂ = '+num(-alpha)+' − '+num(d)+'i':regime===0?'λ₁ = λ₂ = −10':'λ₁ = '+num(-alpha+d)+',   λ₂ = '+num(-alpha-d);
+ setText('roots',roots+'  (s⁻¹)');
+ $('formulas').innerHTML=exact.map((e,i)=>'<div class="formula" style="--trace:'+colors[i]+'"><b>'+symbols[i]+'(t)</b> = '+e.formula+'</div>').join('');
+ let error=0;
+ for(let k=0;k<3;k++)for(let j=0;j<=N;j++)error=Math.max(error,Math.abs(series[k][j]-exactSeries[k][j]));
+ setText('err','Max. |RK4 − exact| = '+error.toExponential(2)+' '+unit);
+ $('board').hidden=!$('exact').checked;
+ chargeMax=Math.max(5,...total.Y,-Math.min(...total.Y));
+ scale=Math.min(18,125/Math.max(1,...total.Y),50/Math.max(1,-Math.min(...total.Y)));
+ drawPlots();updateCursor();
+}
+// Read a common time from the 5 ms samples, including both endpoints.
+function sample(A){
+ const j=Math.min(N-1,Math.floor(now/h));
+ return A[j]+(now/h-j)*(A[j+1]-A[j]);
+}
+function physical(y,v){
+ if(mechanical){
+  const center=287+scale*y, end=center-46;
+  $('mass').setAttribute('transform','translate('+center+' 0)');
+  let path='M38 82H58';
+  for(let j=0;j<18;j++)path+='L'+(58+(end-76)*(j+.5)/18)+' '+(j%2?95:69);
+  $('spring').setAttribute('d',path+'L'+(end-18)+' 82H'+end);
+  const piston=104+scale*y*0.18;
+  $('piston').setAttribute('d','M'+piston+' 124v22m0 -11H'+end);
+  const length=22+14*amp;
+  $('force').setAttribute('d',!amp?'':'M46 111H'+(46+length-16)+'V103L'+(46+length)+' 115  '+(46+length-16)+' 127V119H46Z');
+  $('offset').setAttribute('d','M287 197v11m0 -5H'+center+'m0 -6v11');
+  setText('position','Position y(t) = '+fmt(y,3)+' m');setText('velocity','Velocity = '+fmt(v,2)+' m/s');
+ }else{
+  setText('iVal',fmt(10*v,1)+' mA');setText('yVal',fmt(y,3)+' V');
+  const level=59*Math.min(1,Math.abs(y)/chargeMax);
+  for(const id of ['charge','chargeGlow']){
+   $(id).setAttribute('y',y<0?135:135-level);$(id).setAttribute('height',level);
+   $(id).setAttribute('fill',y<0?pink:colors[1]);
+  }
+  // Current is C y'. Its integral is proportional to the change in voltage.
+  // Moving the arrows by that integral makes dragging and reverse motion consistent.
+  const perimeter=2*(388+161);
+  $('arrows').style.opacity=Math.min(1,Math.abs(v)*.4);
+  arrows.forEach((arrow,i)=>{
+   let s=((perimeter*i/arrows.length+22*(y-y0))%perimeter+perimeter)%perimeter;
+   let x,z,a,hide;
+   if(s<388){x=80+s;z=54;a=0;hide=(x>137&&x<263)||(x>301&&x<427)}
+   else if(s<549){x=468;z=54+s-388;a=90;hide=z>115&&z<155}
+   else if(s<937){x=468-(s-549);z=215;a=180}
+   else{x=80;z=215-(s-937);a=270;hide=z>97&&z<173}
+   arrow.style.display=hide?'none':'';
+   arrow.setAttribute('transform','translate('+x+' '+z+') rotate('+(a+(v<0?180:0))+')');
+  });
+ }
+}
+// Static traces and the moving cursor have separate canvases. Playback only
+// redraws the cursor and physical states, even on a high-resolution projector.
+const gutter=42,right=17,topPad=10,bottomPad=11;
+function canvas2d(canvas){
+ const w=canvas.clientWidth,H=canvas.clientHeight,dpr=window.devicePixelRatio||1;
+ const W=Math.round(w*dpr),V=Math.round(H*dpr);
+ if(canvas.width!==W||canvas.height!==V){canvas.width=W;canvas.height=V}
+ const ctx=canvas.getContext('2d');
+ ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,H);
+ ctx.font=(w<480?12:14)+'px '+getComputedStyle(document.body).fontFamily;
+ ctx.textBaseline='middle';return ctx;
+}
+function line(c,x1,y1,x2,y2,color,width=1){
+ c.strokeStyle=color;c.lineWidth=width;c.beginPath();c.moveTo(x1,y1);c.lineTo(x2,y2);c.stroke();
+}
+function drawPlots(){
+ const sum=series[0].map((y,j)=>y+series[1][j]);
+ channels.forEach((ch,k)=>{
+  if(ch.div.hidden)return;
+  const c=canvas2d(ch.base),w=ch.plot.clientWidth,H=ch.plot.clientHeight;
+  const width=w-gutter-right,height=H-topPad-bottomPad;
+  const low=Math.min(0,...series[k]),high=Math.max(0,...series[k]);
+  const range=Math.max(high-low,.2),step0=range/(height>155?4.6:3.5);
+  const factor=10**Math.floor(Math.log10(step0));
+  const step=[1,2,2.5,5,10].find(z=>z*factor>=step0)*factor||10*factor;
+  const lo=low-.09*range, hi=high+.09*range+(high===low?.82*range:0);
+  const X=t=>gutter+width*t/duration,Y=y=>topPad+(hi-y)/(hi-lo)*height;
+  Object.assign(ch,{X,Y,width,H,w});
+  for(let i=0;i<=30;i++){
+   const x=X(i/10);line(c,x,topPad,x,H-bottomPad,i%5?'#162638':'#304057',i%5?.8:1);
+  }
+  for(let j=Math.ceil(2*lo/step);j<=Math.floor(2*hi/step);j++){
+   const val=j*step/2,y=Y(val);
+   line(c,gutter,y,w-right,y,j===0?'#536a84':j%2?'#1b293a':'#304057',j===0?1.4:1);
+   if(j%2===0){c.fillStyle='#b7c8de';c.textAlign='right';c.fillText(num(val),gutter-10,y)}
+  }
+  function trace(values,color,thick,dash){
+   c.beginPath();c.lineJoin='round';c.setLineDash(dash);
+   for(let j=0;j<=N;j++)c.lineTo(X(j*h),Y(values[j]));
+   c.lineWidth=thick;c.strokeStyle=color;c.stroke();c.setLineDash([]);
+  }
+  trace(series[k],colors[k],k===2?4:3,[]);
+  if(k===2)trace(sum,gold,2.7,[10,8]);
+  if($('exact').checked){c.lineDashOffset=-11;trace(exactSeries[k],pink,2.7,[5,13]);c.lineDashOffset=0}
+ });
+ const axis=$('axis').firstChild,c=canvas2d(axis),w=axis.clientWidth;
+ c.textAlign='center';c.fillStyle='#c5d3e4';
+ for(let j=0;j<=6;j++){
+  const x=gutter+(w-gutter-right)*j/6;
+  c.fillText((j*.5).toFixed(1)+(j===6?' s':''),x,12);
+ }
+}
+function updateCursor(){
+ $('seek').value=now;fill($('seek'));setText('time',now.toFixed(3)+' s');
+ physical(sample(series[2]),sample(velocity));
+ channels.forEach((ch,k)=>{
+  if(ch.div.hidden||!ch.X)return;
+  const c=canvas2d(ch.overlay),x=ch.X(now),value=sample(series[k]),y=ch.Y(value);
+  line(c,x,2,x,ch.H-2,'#d5e6ffd9',1.5);
+  c.fillStyle='#e6efff';c.beginPath();c.moveTo(x-5,1);c.lineTo(x+5,1);c.lineTo(x,8);c.fill();
+  c.fillStyle=colors[k];c.strokeStyle='#07111f';c.lineWidth=2.2;c.beginPath();c.arc(x,y,6,0,Math.PI*2);c.fill();c.stroke();
+  setText('read'+k,fmt(value,3)+' '+unit);
+ });
+}
+function changeMode(name){
+ mode=name;inputOn=name!=='zir'&&name!=='rest';energyOn=name!=='zsr'&&name!=='rest';recompute();
+}
+function switchSource(input){
+ if(input)inputOn=!inputOn;else energyOn=!energyOn;
+ changeMode(inputOn?(energyOn?'total':'zsr'):(energyOn?'zir':'rest'));
+}
+$('inputSwitch').onclick=()=>switchSource(true);
+$('energySwitch').onclick=()=>switchSource(false);
+document.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>changeMode(b.dataset.mode));
+$('rlc').onclick=()=>{mechanical=false;recompute()};
+$('mech').onclick=()=>{mechanical=true;recompute()};
+$('exact').onchange=recompute;
+let frame,lastTime;
+function play(on){
+ playing=on;cancelAnimationFrame(frame);
+ $('play').lastElementChild.textContent=on?'Pause':'Play';
+ $('playIcon').setAttribute('d',on?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3 21 12 6 21Z');
+ if(on){if(now>=duration)now=0;lastTime=performance.now();frame=requestAnimationFrame(tick)}
+}
+function tick(clock){
+ now+=Math.max(0,clock-lastTime)*Number($('speed').value)/1000;lastTime=clock;
+ if(now>=duration){if(loop)now%=duration;else{now=duration;play(false)}}
+ updateCursor();if(playing)frame=requestAnimationFrame(tick);
+}
+$('play').onclick=()=>play(!playing);
+$('loop').onclick=()=>{loop=!loop;$('loop').setAttribute('aria-pressed',loop)};
+function seek(t){play(false);now=Math.max(0,Math.min(3,t));updateCursor()}
+$('seek').oninput=()=>seek(+$('seek').value);
+$('reset').onclick=()=>seek(0);
+for(const ch of channels){
+ const scrub=e=>seek((e.clientX-ch.plot.getBoundingClientRect().left-gutter)*duration/ch.width);
+ ch.plot.onpointerdown=e=>{ch.plot.setPointerCapture(e.pointerId);scrub(e)};
+ ch.plot.onpointermove=e=>{if(ch.plot.hasPointerCapture(e.pointerId))scrub(e)};
+}
+document.addEventListener('keydown',e=>{
+ if(e.code==='Space'&&!e.repeat&&!e.target.closest('button,select,input[type=checkbox]')){e.preventDefault();play(!playing)}
+});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)play(false)});
+recompute();
+const observer=new ResizeObserver(()=>{drawPlots();updateCursor()});
+channels.forEach(ch=>observer.observe(ch.plot));
+</script>
+</body>
+</html>
