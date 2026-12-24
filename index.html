@@ -506,7 +506,7 @@
         Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
       </p>
       <div class="hero-stats">
-        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">3 Live Demos</span></span>
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">4 Live Demos</span></span>
         <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
         <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
       </div>
@@ -517,7 +517,7 @@
     <div class="toolbar">
       <div class="filter-group" role="tablist" aria-label="Filter demos by status">
         <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
-        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">3</span>)</button>
+        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">4</span>)</button>
         <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
       </div>
       <nav class="module-jump" aria-label="Jump to module">
@@ -525,7 +525,7 @@
         <a class="jump-link" href="#module-1">M1</a>
         <a class="jump-link has-live" href="#module-2">M2</a>
         <a class="jump-link" href="#module-3">M3</a>
-        <a class="jump-link" href="#module-4">M4</a>
+        <a class="jump-link has-live" href="#module-4">M4</a>
         <a class="jump-link" href="#module-5">M5</a>
         <a class="jump-link" href="#module-6">M6</a>
         <a class="jump-link" href="#module-7">M7</a>
@@ -563,14 +563,14 @@
           <span class="module-num">Module 1</span>
           <h2>Introduction &amp; Signal Fundamentals</h2>
         </div>
-        <span class="module-weeks">Weeks 1&ndash;2 &bull; Lab 1</span>
+        <span class="module-weeks">Weeks 1&ndash;2 &bull; Lectures 01&ndash;04 &bull; Lab 1</span>
       </div>
       <div class="cards-grid">
         <article class="card coming-soon" data-status="coming-soon">
           <div>
             <div class="card-top">
               <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 1 Discussion</span>
+              <span class="usage-tag">Lecture 02 &bull; Week 1 Discussion</span>
             </div>
             <h3>Signal Transformation Sandbox</h3>
             <p>
@@ -605,7 +605,7 @@
           <div>
             <div class="card-top">
               <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
-              <span class="usage-tag">Lectures 05&ndash;06</span>
+              <span class="usage-tag">Lectures 05&ndash;06, 08</span>
             </div>
             <h3>Physical System Simulator: ZIR, ZSR &amp; Total Response</h3>
             <p>
@@ -682,14 +682,14 @@
           <span class="module-num">Module 3</span>
           <h2>Fourier Series</h2>
         </div>
-        <span class="module-weeks">Weeks 5&ndash;6</span>
+        <span class="module-weeks">Weeks 5&ndash;6 &bull; Lectures 09&ndash;11</span>
       </div>
       <div class="cards-grid">
         <article class="card coming-soon" data-status="coming-soon">
           <div>
             <div class="card-top">
               <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 5 Discussion</span>
+              <span class="usage-tag">Lectures 10&ndash;11 &bull; Week 5 Discussion</span>
             </div>
             <h3>Fourier Series Synthesizer &amp; Gibbs Lab</h3>
             <p>
@@ -708,25 +708,25 @@
       </div>
     </section>
 
-    <!-- MODULE 4 -->
-    <section class="module-section is-planned" id="module-4">
+    <!-- MODULE 4 (LIVE) -->
+    <section class="module-section" id="module-4">
       <div class="module-header">
         <div class="module-title-wrap">
           <span class="module-num">Module 4</span>
           <h2>Fourier Transform &amp; Sampling</h2>
         </div>
-        <span class="module-weeks">Weeks 7&ndash;10 &bull; Lab 3</span>
+        <span class="module-weeks">Weeks 7&ndash;8, 10 &bull; Lectures 12&ndash;17 &bull; Lab 3</span>
       </div>
       <div class="cards-grid">
-        <article class="card coming-soon" data-status="coming-soon">
+        <article class="card live" data-status="live">
           <div>
             <div class="card-top">
-              <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 9&ndash;10 Discussion</span>
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lectures 16&ndash;17 &bull; Week 10 Discussion</span>
             </div>
             <h3>Sampling &amp; Aliasing Simulator</h3>
             <p>
-              Adjust signal frequency f<sub>0</sub> and sampling rate F<sub>s</sub> to observe time-domain reconstruction, spectral overlap, audible aliasing distortion, and STFT spectrograms for AI audio pipelines.
+              Adjust signal frequency f<sub>0</sub> and sampling rate F<sub>s</sub> to observe time-domain reconstruction, spectral replication X<sub>s</sub>(&omega;) overlap, audible aliasing distortion, and STFT spectrograms for AI audio pipelines.
             </p>
             <div class="card-tags">
               <span class="topic-pill">Nyquist Rate</span>
@@ -735,7 +735,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m4-sampling-aliasing.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
           </div>
         </article>
       </div>
@@ -748,14 +750,14 @@
           <span class="module-num">Module 5</span>
           <h2>Laplace Transform &amp; Feedback Control</h2>
         </div>
-        <span class="module-weeks">Weeks 11&ndash;12 &bull; Lab 4</span>
+        <span class="module-weeks">Weeks 11&ndash;12 &bull; Lectures 18&ndash;20 &bull; Lab 4</span>
       </div>
       <div class="cards-grid">
         <article class="card coming-soon" data-status="coming-soon">
           <div>
             <div class="card-top">
               <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 12 Discussion</span>
+              <span class="usage-tag">Lectures 19&ndash;20 &bull; Week 12 Discussion</span>
             </div>
             <h3>s-Plane Pole-Zero &amp; Feedback Sandbox (v2)</h3>
             <p>
@@ -781,14 +783,14 @@
           <span class="module-num">Module 6</span>
           <h2>Frequency Response &amp; Analog Filter Design</h2>
         </div>
-        <span class="module-weeks">Weeks 13&ndash;14 &bull; Lab 5</span>
+        <span class="module-weeks">Weeks 13&ndash;14 &bull; Lectures 21&ndash;24 &bull; Lab 5</span>
       </div>
       <div class="cards-grid">
         <article class="card coming-soon" data-status="coming-soon">
           <div>
             <div class="card-top">
               <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 13&ndash;14 Discussion</span>
+              <span class="usage-tag">Lectures 22&ndash;24 &bull; Weeks 13&ndash;14 Discussion</span>
             </div>
             <h3>Pole-Zero, Bode Plot &amp; Filter Design Lab (Full)</h3>
             <p>
@@ -814,14 +816,14 @@
           <span class="module-num">Module 7</span>
           <h2>Discrete-Time Signals &amp; Systems</h2>
         </div>
-        <span class="module-weeks">Week 15</span>
+        <span class="module-weeks">Week 15 &bull; Lectures 25&ndash;26</span>
       </div>
       <div class="cards-grid">
         <article class="card coming-soon" data-status="coming-soon">
           <div>
             <div class="card-top">
               <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Week 15 Discussion</span>
+              <span class="usage-tag">Lectures 25&ndash;26 &bull; Week 15 Discussion</span>
             </div>
             <h3>Discrete-Time Bridge &amp; FIR Filter Explorer</h3>
             <p>
