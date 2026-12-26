@@ -506,7 +506,7 @@
         Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
       </p>
       <div class="hero-stats">
-        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">4 Live Demos</span></span>
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">5 Live Demos</span></span>
         <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
         <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
       </div>
@@ -517,7 +517,7 @@
     <div class="toolbar">
       <div class="filter-group" role="tablist" aria-label="Filter demos by status">
         <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
-        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">4</span>)</button>
+        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">5</span>)</button>
         <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
       </div>
       <nav class="module-jump" aria-label="Jump to module">
@@ -527,7 +527,7 @@
         <a class="jump-link" href="#module-3">M3</a>
         <a class="jump-link has-live" href="#module-4">M4</a>
         <a class="jump-link" href="#module-5">M5</a>
-        <a class="jump-link" href="#module-6">M6</a>
+        <a class="jump-link has-live" href="#module-6">M6</a>
         <a class="jump-link" href="#module-7">M7</a>
       </nav>
     </div>
@@ -776,8 +776,8 @@
       </div>
     </section>
 
-    <!-- MODULE 6 -->
-    <section class="module-section is-planned" id="module-6">
+    <!-- MODULE 6 (LIVE) -->
+    <section class="module-section" id="module-6">
       <div class="module-header">
         <div class="module-title-wrap">
           <span class="module-num">Module 6</span>
@@ -786,15 +786,15 @@
         <span class="module-weeks">Weeks 13&ndash;14 &bull; Lectures 21&ndash;24 &bull; Lab 5</span>
       </div>
       <div class="cards-grid">
-        <article class="card coming-soon" data-status="coming-soon">
+        <article class="card live" data-status="live">
           <div>
             <div class="card-top">
-              <span class="badge badge-soon">Planned</span>
-              <span class="usage-tag">Lectures 22&ndash;24 &bull; Weeks 13&ndash;14 Discussion</span>
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lectures 21&ndash;24 &bull; Weeks 13&ndash;14 Discussion</span>
             </div>
-            <h3>Pole-Zero, Bode Plot &amp; Filter Design Lab (Full)</h3>
+            <h3>Pole&ndash;Zero, Bode Plot &amp; Filter Design Lab (Full)</h3>
             <p>
-              Interactive pole-zero placement with live magnitude/phase Bode plots H(j&omega;), nth-order Butterworth semicircles, and a 60 Hz ECG notch &amp; bandpass denoising showcase.
+              Interactive s-plane pole&ndash;zero placement with live vector-distance geometry, magnitude/phase Bode plots H(j&omega;), nth-order Butterworth semicircles, and a 60 Hz ECG notch filter preset.
             </p>
             <div class="card-tags">
               <span class="topic-pill">Bode H(j&omega;)</span>
@@ -803,7 +803,9 @@
             </div>
           </div>
           <div class="card-actions">
-            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m6-pole-zero-bode.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
           </div>
         </article>
       </div>
