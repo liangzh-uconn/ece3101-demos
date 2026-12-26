@@ -1,0 +1,108 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>ECE 3101 · Inverted pendulum</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:22px 3%;max-width:1440px;background:#eef3f7;font:16px/1.5 system-ui;color:#163249;font-variant-numeric:tabular-nums}header,nav,.bar,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}strong,small{font-weight:750;letter-spacing:1.6px;color:#00776e;font-size:12px}h1{font-size:clamp(26px,3vw,42px);letter-spacing:-1.2px;margin:10px 0 0}button,select{background:white;border:1px solid #c8d6e0;padding:9px 15px;border-radius:9px;font:inherit;color:inherit;cursor:pointer}button:hover,button.sel,#go{background:#086e68;color:white}button:disabled{opacity:.4;cursor:default}nav{gap:4px}.bar{margin:16px 0;justify-content:flex-start}#clock{margin-left:auto;font-size:21px}#grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}article,section,details{border-radius:15px;overflow:hidden;background:white;box-shadow:0 2px 6px #132e4809}article{background:#10293e;color:white;min-width:0}canvas{width:100%;display:block}h3{margin:0;font-size:18px}.head{padding:14px 16px 0}.head span{font-size:13px;color:#c3d4df}section,details{padding:15px 19px;margin:14px 0}summary{cursor:pointer;font-weight:bold}p{margin:5px 0 10px}input{accent-color:#08776e;width:100%}label{flex:1;min-width:180px}output{float:right;font-weight:bold;color:#00695e}#question{border-left:5px solid #078078}#tune{display:grid;grid-template-columns:1fr 310px;gap:20px}#tune[hidden]{display:none}.scrub{margin-top:12px}.scrub input{flex:1;min-width:120px}#readout{font-size:14px}#math{font-family:Georgia,serif;font-size:18px} @media(max-width:850px){#grid{grid-template-columns:1fr}#tune{grid-template-columns:1fr}article{max-width:500px;width:100%;margin:auto}button,select{font-size:14px;padding:7px 10px}#clock{margin-left:0}}
+</style>
+<header><strong>UCONN　 /　 ECE 3101　 •　 LAB 4</strong><nav><button id=compare class=sel>01　Predict & compare</button><button id=explore>02　Pole placement</button></nav></header>
+<h1>Can the cart catch the pendulum?</h1>
+<div>Same controller, three models. The angle θ is positive to the right. A vertical rod has θ = 0°.</div>
+<div class=bar><button id=low class=sel>Small tilt · 3°</button><button id=high>Large tilt · 22°</button><button id=go>▶ Release</button><button id=reset>Reset</button><button id=push>Impulse →</button><select id=speed aria-label="Playback speed"><option value=".25">¼ speed</option><option value=".5" selected>½ speed</option><option value="1">Real time</option><option value="2">2× speed</option></select><b id=clock>0.00 s</b></div>
+<section id=tune hidden><div><strong>STATE FEEDBACK　 /　 LOCAL DESIGN</strong>
+<div class=row><label>Initial tilt <output id=ao></output><input id=angle type=range min=-30 max=30 value=3></label><label>Force limit <output id=fo></output><input id=force type=range min=1 max=25 step=.5 value=3.5></label></div>
+<div class=row><label>Pole scale α <output id=so></output><input id=scale type=range min=.5 max=2 step=.05 value=1></label><label>Feedback<select id=feedback style="display:block;width:100%"><option>Closed loop</option><option>Open loop</option></select></label></div>
+<p id=readout></p>Changing a setting resets the trial. Try doubling α. Does a faster linear design need more force?</div><canvas width=620 height=360 id=plane></canvas></section>
+<div id=grid></div>
+<div class="row scrub"><small>REVIEW</small><input type=range min=0 max=6000 step=1 value=0 id=seek aria-label="Review simulated time"><select id=signal aria-label="Chart signal"><option>Angle θ (°)</option><option>Cart position (m)</option><option>Applied force (N)</option></select></div>
+<section id=question aria-live=polite></section>
+<details><summary>Teaching notes · open after the vote</summary>
+<p>Start at 3°. Watch the cart move toward the falling tip, brake, and return. Now try 22°. Pause early and compare the force readouts. Scrub back to inspect the first 0.2 seconds. The arrow shows applied force, not velocity.</p>
+<p>For a positive initial tilt at rest, the cart must supply more than (M + m)g tan θ in horizontal force to give the rod an initial angular acceleration toward vertical. At 22° this is about 4.76 N. The default motor can supply only 3.5 N. The local poles describe small motions near upright while the actuator is unsaturated.</p>
+<p>Try open loop in Pole placement. The positive pole explains departure from upright. At exactly zero tilt and zero velocity the ideal model stays upright until disturbed. Apply an impulse to see the instability.</p></details>
+<details><summary>Equations, assumptions and controls</summary>
+<p>Frictionless cart M = 1 kg, point mass m = 0.20 kg, massless rigid rod L = 0.60 m, g = 9.81 m/s². Cart position q is positive rightward. The state is [q, q̇, θ, θ̇] with θ in radians. Initial velocities and cart position are zero.</p>
+<div id=math>q̈ = [F + mL θ̇² sin θ − mg sin θ cos θ] / [M + m sin² θ]<br>θ̈ = (g sin θ − q̈ cos θ) / L</div>
+<p>The linear model uses q̈ = (F − mgθ)/M and θ̈ = (gθ − q̈)/L. All panels use the same state feedback F = K [q, q̇, θ, θ̇]ᵀ, with signs included in K. Only the last panel clips F to ±Fmax. The desired poles are α times {−2 ± 2j, −4, −5} in s⁻¹. The pole plot shows the local unconstrained design. This four-state plant differs from the two-pole PI example in Lab 4.</p>
+<p>Impulse applies a 0.22 N·s horizontal impulse to the cart, including the coupled jump in rod velocity. It replaces any future impulses after the review cursor. Trials stop independently at |θ| = 60° or |q| = 1.15 m, before any collision. Reaching either boundary ends the displayed trial. The linear drawing uses the predicted angle to orient the rod. Chart scales are shared across panels. Numerical integration uses fourth-order Runge–Kutta with a 1 ms step.</p></details>
+<script>
+const $=id=>document.getElementById(id),g=9.81,L=.6,m=.2,D=Math.PI/180,N=6000,colors=['#80d3ff','#66e3cb','#ffba73'];
+let mode=false,run=false,t=0,prev=0,models,K,limit,alpha,deg,openLoop,kicks=[];
+const panels=['Linear','Nonlinear','Force limited'].map((name,j)=>{
+let d=document.createElement('article');d.innerHTML='<div class=head><h3 style="color:'+colors[j]+'">'+name+'</h3><span id="sub'+j+'"></span></div><canvas width=800 height=816 aria-label="'+name+' pendulum and time history"></canvas>';$('grid').append(d);let c=d.querySelector('canvas').getContext('2d');c.scale(2,2);return c});
+function cmd(z){return K[0]*z[0]+K[1]*z[1]+K[2]*z[2]+K[3]*z[3]}
+function force(z,j){let u=cmd(z);return j===2?Math.max(-limit,Math.min(limit,u)):u}
+function rhs(z,j){
+let [x,v,a,w]=z,s=j?Math.sin(a):a,c=j?Math.cos(a):1;
+let b=(force(z,j)-m*g*s*c+(j?m*L*w*w*s:0))/(1+(j?m*s*s:0));return [v,b,w,(g*s-b*c)/L]}
+function step(z,j){
+let add=(a,h)=>z.map((v,i)=>v+a[i]*h),a=rhs(z,j),b=rhs(add(a,.0005),j),c=rhs(add(b,.0005),j),d=rhs(add(c,.001),j);
+return z.map((v,i)=>v+(a[i]+2*b[i]+2*c[i]+d[i])/6000)}
+function simulate(j){
+let z=[0,0,deg*D,0],data=[],stop='',peak=0,clipped=false;
+for(let n=0;n<=N;n++){
+if(kicks.includes(n)){let c=j?Math.cos(z[2]):1,dv=.22/(1+m*(1-c*c));z[1]+=dv;z[3]-=dv*c/L}
+let u=force(z,j);peak=Math.max(peak,Math.abs(u));clipped ||= Math.abs(cmd(z)-u)>1e-7;
+data.push([z[2]/D,z[0],u,peak,clipped,cmd(z)]);
+if(Math.abs(z[2])>=60*D||Math.abs(z[0])>=1.15){stop=Math.abs(z[2])>=60*D?'Tilt limit':'Rail limit';break}
+z=step(z,j)}
+return {data,stop}}
+function line(c,x,y,u,v,col,w=1){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.moveTo(x,y);c.lineTo(u,v);c.stroke()}
+function text(c,x,y,s,col='#d6e5ef',sz=14,align='center'){c.font='600 '+sz+'px system-ui';c.fillStyle=col;c.textAlign=align;c.fillText(s,x,y)}
+function circle(c,x,y,r,col){c.fillStyle=col;c.beginPath();c.arc(x,y,r,0,7);c.fill()}
+function draw(j,index,scale){
+let c=panels[j],color=colors[j],{data,stop}=models[j],n=Math.min(index,data.length-1),[a,q,f,peak,clip,u]=data[n],x=200+q*116,y=144,X=x+69.6*Math.sin(a*D),Y=y-69.6*Math.cos(a*D),done=n===data.length-1&&stop;
+c.clearRect(0,0,400,408);
+text(c,20,30,'θ  '+a.toFixed(2)+'°',color,19,'left');text(c,380,30,'q  '+q.toFixed(3)+' m','#e2edf6',16,'right');
+c.setLineDash([4,4]);line(c,x,48,x,144,'#7093a9');c.setLineDash([]);
+line(c,25,172,375,172,'#8ba6ba',4);
+for(let k=-10;k<=10;k++)line(c,200+k*11.6,176,200+k*11.6,k%5?180:185,'#7291a6');
+for(let k of [-1,0,1])text(c,200+k*116,201,k+' m','#adc6d8',12);
+for(let h of [-1,1]){line(c,200+h*133.4,170,200+h*133.4,184,'#f5866d',3);circle(c,x+h*21,163,8,'#7893a8');circle(c,x+h*21,163,4,'#193951')}
+let metal=c.createLinearGradient(x-34,0,x+34,0);metal.addColorStop(0,'#42647a');metal.addColorStop(.45,'#d8e7ed');metal.addColorStop(1,'#66849b');c.fillStyle=metal;c.beginPath();c.roundRect(x-33,137,66,21,5);c.fill();
+line(c,x,y,X,Y,'#e1e9ee',5);circle(c,x,y,6,'#1c3b50');circle(c,x,y,3,color);
+let ball=c.createRadialGradient(X-4,Y-4,0,X,Y,11);ball.addColorStop(0,'white');ball.addColorStop(.45,color);ball.addColorStop(1,'#396078');circle(c,X,Y,11,ball);
+if(Math.abs(f)>.03){let h=Math.sign(f),start=x+h*36,end=start+h*Math.min(50,6+4*Math.abs(f),h>0?394-start:start-6);line(c,start,147,end,147,color,3);for(let r of [-1,1])line(c,end,147,end-5*h,147+5*r,color,2)}
+text(c,18,229,'F  '+f.toFixed(2)+' N',color,16,'left');text(c,380,229,done?stop+' · '+(n/1000).toFixed(3)+' s':Math.abs(u-f)>1e-6?'Saturated':clip?'Clipped earlier':'Peak '+peak.toFixed(2)+' N',done?'#ff9778':'#d4e5ed',14,'right');
+let col=$('signal').selectedIndex;
+for(let h of [-1,0,1]){line(c,55,316+h*55,380,316+h*55,'#345368');text(c,48,321+h*55,(-h*scale).toFixed(scale<2?1:0),'#b8ccdc',12,'right')}
+c.strokeStyle=color;c.lineWidth=2.3;c.beginPath();for(let i=0;i<=n;i+=3)c.lineTo(55+325*i/N,316-55*data[i][col]/scale);c.stroke();circle(c,55+325*n/N,316-55*data[n][col]/scale,3,color);
+for(let i=0;i<=6;i+=2)text(c,55+325*i/6,393,i+' s','#b8ccdc',12);
+}
+function paint(){let n=Math.round(t),col=$('signal').selectedIndex;
+let s=[Math.max(5,Math.abs(deg)+1),.2,5][col];
+for(let {data} of models)for(let i=0;i<=Math.min(n,data.length-1);i++)s=Math.max(s,Math.abs(data[i][col]));
+s=s<2?Math.ceil(10*s)/10:Math.ceil(s);
+for(let j=0;j<3;j++)draw(j,n,s);
+$('clock').textContent=(t/1000).toFixed(2)+' s';$('seek').value=n}
+function plane(){
+let c=$('plane').getContext('2d');c.setTransform(2,0,0,2,0,0);c.clearRect(0,0,310,180);
+c.fillStyle='#e2f3ed';c.fillRect(0,0,200,160);c.fillStyle='#fce9e4';c.fillRect(200,0,110,160);
+line(c,200,0,200,160,'#66859b');line(c,0,80,310,80,'#66859b');
+for(let k=-10;k<=6;k+=2)text(c,200+17*k,176,k,'#435c71',12);
+text(c,282,70,'Re(s)','#435c71',12);text(c,229,18,'Im(s)','#435c71',12);
+let p=Math.sqrt(2*g),pts=openLoop?[[-p,0],[p,0],[0,0]]:[[-5*alpha,0],[-4*alpha,0],[-2*alpha,2*alpha],[-2*alpha,-2*alpha]];
+for(let [a,b] of pts)for(let h of [-1,1])line(c,195+17*a,75*h-h*80+80-17*b,205+17*a,80+5*h-17*b,a>=0?'#bd4c27':'#00776e',3);
+if(openLoop)text(c,216,103,'×2','#7a3c29',12)}
+function setRun(b){run=b;prev=performance.now();$('go').textContent=b?'Ⅱ Pause':t>=N?'▶ Replay':t?'▶ Resume':'▶ Release'}
+function build(){
+models=[0,1,2].map(simulate);$('seek').max=Math.max(...models.map(r=>r.data.length-1));paint()}
+function reset(){
+t=0;kicks=[];setRun(false);deg=+$('angle').value;limit=+$('force').value;alpha=+$('scale').value;openLoop=$('feedback').selectedIndex===1;
+let kx=160*alpha**4*L/g,kv=152*alpha**3*L/g;
+K=openLoop?[0,0,0,0]:[kx,kv,L*(64*alpha**2+kx+2*g),L*(13*alpha+kv)];
+$('ao').textContent=deg+'°';$('fo').textContent=limit+' N';$('so').textContent=alpha.toFixed(2);
+$('scale').disabled=openLoop;$('readout').textContent='K = ['+K.map(x=>x.toFixed(2)).join(', ')+'] · '+(openLoop?'Open loop, double pole at zero':'Poles: −'+(2*alpha).toFixed(2)+' ± j'+(2*alpha).toFixed(2)+', −'+(4*alpha).toFixed(2)+', −'+(5*alpha).toFixed(2));
+$('low').classList.toggle('sel',deg===3);$('high').classList.toggle('sel',deg===22);
+$('sub0').textContent='Small-angle equations';$('sub1').textContent='Exact geometry · ideal drive';$('sub2').textContent='Exact geometry · ±'+limit+' N';
+$('question').textContent='Predict before release · At '+deg+'°, which carts will bring the rod upright and return to the center? Watch the direction of the first movement.';
+plane();build()}
+function switchMode(b){mode=b;$('tune').hidden=!b;$('compare').classList.toggle('sel',!b);$('explore').classList.toggle('sel',b);if(!b){$('scale').value=1;$('force').value=3.5;$('feedback').selectedIndex=0;$('angle').value=3}reset()}
+$('compare').onclick=()=>switchMode(false);$('explore').onclick=()=>switchMode(true);
+for(let id of ['scale','angle','force','feedback'])$(id).oninput=reset;
+$('low').onclick=()=>{$('angle').value=3;reset()};$('high').onclick=()=>{$('angle').value=22;reset()};
+$('go').onclick=()=>{if(t>=+$('seek').max)reset();setRun(!run);$('question').textContent='Compare direction, force and angle. Pause or drag the review slider to inspect any instant.'};
+$('reset').onclick=reset;$('signal').onchange=paint;
+$('seek').oninput=()=>{t=+$('seek').value;setRun(false);paint();$('question').textContent='Review · Which model first departs from the linear prediction?'};
+$('push').onclick=()=>{if(t>=+$('seek').max)reset();let n=Math.round(t);kicks=kicks.filter(k=>k<n);kicks.push(n);build();setRun(true);$('question').textContent='A rightward impulse was applied to each active cart. Which controller recovers?'};
+function frame(now){if(run){t=Math.min(+$('seek').max,t+Math.max(0,Math.min(75,now-prev))*+$('speed').value);prev=now;paint();if(t>=+$('seek').max){setRun(false);$('go').textContent='▶ Replay';$('question').textContent=models.map(({data,stop},j)=>['Linear','Nonlinear','Force limited'][j]+' · '+(stop||('final θ = '+data.at(-1)[0].toFixed(2)+'°'))).join('　 /　 ')}}
+requestAnimationFrame(frame)}
+reset();requestAnimationFrame(frame)
+</script></html>
