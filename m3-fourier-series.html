@@ -1,0 +1,535 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE 3101 · Fourier Series Synthesizer &amp; Web Audio Lab</title>
+<style>
+:root{--ink:#142640;--sub:#556780;--faint:#e0e6ef;--blue:#185ce4;--soft:#edf4ff;--violet:#7946cc;--orange:#b9500a;--teal:#008375;--gap:16px}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f3f6fb;font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1440px,95%);margin:0 auto;padding:26px 0 30px}
+header,.row,.heading,.legend,.actions,.select,.preset,.measure,.controls label,.parameter,.eyebrow,button,summary{display:flex;align-items:center}
+header,.heading,.row,.measure,.controls label,.parameter{justify-content:space-between}
+header{margin-bottom:22px;gap:12px}
+.eyebrow{gap:10px;color:var(--blue);font-size:12px;text-transform:uppercase;letter-spacing:1.5px;font-weight:750}
+.eyebrow span{font-weight:600;color:var(--sub);border-left:1px solid #c3cddb;padding-left:10px}
+h1,h2,p,h3{margin:0}
+h1{font-size:clamp(26px,2.5vw,37px);letter-spacing:-.04em;line-height:1.15;margin-top:5px;font-weight:720}
+h2{font-size:19px;letter-spacing:-.025em;font-weight:660}
+h3{font-size:16px;letter-spacing:-.01em;font-weight:650}
+button,input,summary{cursor:pointer;touch-action:manipulation}
+button{font:inherit;color:inherit;background:transparent;justify-content:center;border:0;gap:9px;padding:0;font-weight:600;transition:background .15s,border-color .15s}
+button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:3px solid #669cf4;outline-offset:3px}
+button:disabled{cursor:default}
+svg{display:block;flex-shrink:0;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;fill:none;width:19px;height:19px}
+.actions{gap:14px}
+#reset,#audio{border-radius:10px;padding:0 18px;height:44px;font-size:14px}
+#reset{color:var(--sub);padding:0 10px}
+#reset:hover,summary:hover{color:var(--blue);background:#e7eef9}
+#audio{background:var(--blue);color:white;box-shadow:0 2px 4px #0d46a61c;min-width:215px}
+#audio svg{fill:currentColor;stroke:none;width:17px}
+#audio:hover{background:#104ac2}
+#audio[aria-pressed=true]{background:#153875}
+#warning{color:#993c00;background:#fff1df;padding:10px;margin-bottom:10px;border-radius:10px}
+.box{background:white;border:1px solid var(--faint);border-radius:16px;box-shadow:0 2px 5px #12376606,0 1px 2px #12376604;min-width:0}
+.deck{padding:18px 20px 20px}
+.presets{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.preset{justify-content:flex-start;border-radius:10px;gap:14px;padding:13px 16px;text-align:left;border:1px solid #d8e1ee;line-height:1.25;letter-spacing:-.01em}
+.preset:hover{background:#f6f9ff;border-color:#95b6f0}
+.preset[aria-pressed=true]{border-color:var(--blue);box-shadow:inset 0 0 0 .5px var(--blue);background:var(--soft);color:#114fc8}
+.preset svg{width:49px;height:32px;color:#647896;stroke-width:2.3}
+.preset[aria-pressed=true] svg{color:var(--blue)}
+.preset small{display:block;color:var(--sub);font-weight:450;font-size:13px;margin-top:4px;letter-spacing:0}
+.preset[aria-pressed=true] small{color:#385e99}
+.controls{margin-top:20px;display:grid;grid-template-columns:1.08fr 1fr .88fr auto auto;gap:clamp(20px,2.1vw,40px);align-items:center}
+.controls label,.parameter,.phase{font-size:14px;font-weight:600;gap:6px}
+.math,sub,sup{font-family:Cambria,"Times New Roman",serif}
+.math{font-style:italic;font-weight:400;font-size:1.13em}
+sub,sup{line-height:0;font-size:.74em}
+output{color:#134fcb;font-weight:650;border-radius:6px;background:var(--soft);padding:2px 8px;min-width:36px;text-align:center;white-space:nowrap}
+input[type=range]{--fill:0%;margin:7px 0 0;appearance:none;-webkit-appearance:none;display:block;width:100%;height:20px;background:transparent}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:linear-gradient(to right,var(--blue) var(--fill),#dfe7f2 var(--fill));border-radius:8px}
+input[type=range]::-moz-range-track{height:5px;background:linear-gradient(to right,var(--blue) var(--fill),#dfe7f2 var(--fill));border-radius:8px}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;background:white;border:4px solid var(--blue);border-radius:50%;box-shadow:0 1px 4px #16377233;margin-top:-6px}
+input[type=range]::-moz-range-thumb{width:10px;height:10px;background:white;border:4px solid var(--blue);border-radius:50%;box-shadow:0 1px 4px #16377233}
+.select{border-radius:8px;background:#eef2f8;padding:3px;gap:2px}
+.select button{padding:4px 11px;color:#51617c;font-size:13px;min-height:27px;border-radius:6px;white-space:nowrap}
+.select button[aria-pressed=true]{background:white;color:#134fcb;box-shadow:0 1px 3px #18365920}
+.select button:hover{color:var(--blue)}
+#waveRange .select{margin-top:4px}
+.phase{display:flex;flex-direction:column;align-items:flex-start;border-left:1px solid var(--faint);padding-left:clamp(16px,2vw,32px)}
+.phase .row{width:100%;height:29px}
+#phase{font-size:13px;color:var(--sub);gap:8px;padding-right:10px}
+#phase:before{content:"";width:38px;height:22px;background:radial-gradient(circle at 11px 50%,white 7.5px,transparent 8.5px),#a5b3c8;border-radius:16px}
+#phase[aria-checked=true]:before{background:radial-gradient(circle at 27px 50%,white 7.5px,transparent 8.5px),var(--blue)}
+#shuffle{color:var(--blue);padding:5px;border-radius:6px}
+#shuffle:disabled{color:#a7b4c8}
+#shuffle:enabled:hover{background:var(--soft)}
+.charts,.metrics{display:grid;grid-template-columns:1.14fr 1fr;gap:var(--gap);margin-top:var(--gap)}
+.plot{padding:18px 20px 12px}
+.heading{gap:10px;min-height:35px}
+.legend{gap:16px;color:var(--sub);font-size:14px}
+.legend span{display:flex;align-items:center;gap:7px;white-space:nowrap}
+.legend span:before{content:"";width:23px;border-top:2px dashed #8593a8}
+.legend span+span:before{border-top:3px solid var(--blue);border-radius:3px}
+.heading .select button{font-size:15px;padding:3px 13px}
+.frame{position:relative;height:clamp(294px,37vh,460px);margin-top:10px}
+canvas{width:100%;height:100%;display:block;cursor:crosshair;touch-action:pan-y;outline-offset:1px}
+.tip{position:absolute;pointer-events:none;background:#132744f5;color:white;padding:9px 12px;border-radius:8px;font-size:13px;box-shadow:0 3px 12px #18264024;line-height:1.65;white-space:nowrap}
+.tip strong{font-weight:600;color:#cbe0ff}
+.metric{padding:18px 22px;display:flex;flex-direction:column;justify-content:space-between;gap:10px}
+.measure{gap:7px}
+.measure strong{font-size:26px;letter-spacing:-.04em;line-height:1.2;color:var(--teal)}
+.meter{background:#e3ebf2;border-radius:10px;height:9px;overflow:hidden}
+#bar{height:100%;background:var(--teal);border-radius:10px}
+.metric p,.metric .row{font-size:13px;color:var(--sub);gap:10px}
+.metric .row span:last-child{text-align:right}
+#gibbs{color:var(--orange)}
+#gibbs.muted{color:var(--sub)}
+.gibbs .measure h3{display:flex;gap:9px;align-items:center}
+.gibbs .measure h3:before{content:"";width:9px;height:9px;border-radius:50%;background:#ef8426}
+.gibbs.inactive h3:before{background:#9caabe}
+.gibbs p{font-size:14px;line-height:1.5;max-width:65ch}
+details{margin-top:var(--gap)}
+summary{list-style:none;gap:10px;color:#405570;padding:13px 18px;border-radius:15px;font-weight:600;font-size:14px}
+summary::-webkit-details-marker{display:none}
+summary svg:last-child{margin-left:auto}
+details[open] summary svg:last-child{transform:rotate(180deg)}
+.notes{display:grid;grid-template-columns:1fr 1fr;gap:24px;padding:18px 22px 22px;border-top:1px solid var(--faint);color:var(--sub);font-size:14px}
+.notes h3,.eq{color:var(--ink)}
+.notes p{margin-top:8px}
+.eq{font:18px/1.6 Cambria,Georgia,serif}
+[hidden]{display:none!important}
+@media(min-width:1101px) and (max-height:820px){
+:root{--gap:12px}main{padding:14px 0}header{margin-bottom:14px}h1{font-size:29px}.deck{padding:12px 17px}.preset{padding:9px 14px}.controls{margin-top:13px}.plot{padding:12px 18px 9px}.frame{height:clamp(258px,36vh,296px);margin-top:5px}.metric{padding:13px 19px;gap:7px}summary{padding:10px 17px}}
+@media(max-width:1160px){
+.preset{padding:11px 10px;gap:9px;font-size:14px}.preset svg{width:39px}.preset small{font-size:12px}.deck{padding:14px}.controls{gap:16px}.phase{padding-left:12px}.controls label,.parameter,.phase{font-size:13px}.select button{padding:4px 8px}.charts,.metrics{grid-template-columns:1.07fr 1fr}.plot{padding:14px}.metric{padding:15px}.legend{gap:10px}}
+@media(max-width:1000px){
+.controls{grid-template-columns:repeat(6,1fr);gap:15px 24px}.slider{grid-column:span 2}#waveRange,.phase{grid-column:span 3;display:flex;flex-direction:row;justify-content:space-between;align-items:center}.phase .row{width:auto;gap:12px}#waveRange .select{margin:0}.preset{flex-direction:column;gap:4px;text-align:center}.preset svg{width:45px}.legend{font-size:13px}.heading h2{font-size:17px}.legend span:before{width:16px}.frame{height:290px}.metric .row{font-size:12px}.measure strong{font-size:23px}.gibbs p{font-size:13px}.metric h3{font-size:15px}}
+@media(max-width:800px){
+:root{--gap:12px}main{padding-top:18px;width:94%}.charts,.metrics,.notes{grid-template-columns:1fr}.presets{grid-template-columns:1fr 1fr;gap:9px}.preset{flex-direction:row;text-align:left;gap:12px}.actions{gap:5px}#audio{min-width:auto;padding:0 12px}.controls{gap:12px 16px}.frame{height:300px}#reset span{display:none}.metric .row{font-size:13px}.plot{padding:15px 16px 10px}}
+@media(max-width:650px){
+header{align-items:flex-start;flex-direction:column;margin-bottom:12px;position:relative}.actions{width:100%;gap:10px;flex-direction:row-reverse}#audio{flex:1}#reset span{display:inline}#reset,#audio{height:40px}.controls{grid-template-columns:1fr 1fr}.slider{grid-column:span 1}.slider:first-child,#waveRange,.phase{grid-column:span 2}.phase{border:0;padding:0}.deck{padding:12px}.preset{gap:6px;flex-direction:column;text-align:center;padding:9px 3px}.eyebrow{font-size:11px}.controls label{font-size:12px}.slider output{padding:2px 5px}.frame{height:264px}.heading h2{font-size:16px}.legend span{gap:4px}.plot{padding:12px 11px 8px}.measure strong{font-size:22px}.metric .row{font-size:12px}.metric{padding:14px}.preset small{font-size:11.5px}.notes{padding:14px}.heading .select button{padding:4px 10px}.math{font-size:1.08em}}
+@media(max-width:390px){.slider:nth-child(2),.slider:nth-child(3){grid-column:span 2}.legend span:before{width:12px}.preset{font-size:13px}.heading h2{font-size:15px}.legend{gap:6px}.metric .row{align-items:flex-start}.controls{gap:8px}h1{font-size:24px}}
+@media(min-width:1001px){.controls.other{grid-template-columns:1.08fr 1fr .88fr auto}}
+@media(min-width:651px) and (max-width:1000px){.controls.other .phase{grid-column:span 6;border:0;padding:0}}
+
+/* Explicit item spacing also works in embedded engines without flex gap. */
+.eyebrow,.legend,.legend span,.metric,.gibbs .measure h3,#phase,summary,#audio,#reset,.preset{gap:0}
+.eyebrow span{margin-left:10px}.legend span+span{margin-left:15px}.legend span:before{margin-right:7px}
+.gibbs .measure h3:before,#phase:before,summary svg:first-child,#audio svg,#reset svg{margin-right:8px}
+.metric>*+*{margin-top:9px}.preset svg{margin-right:13px}
+@media(max-width:1160px){.preset svg{margin-right:8px}.legend span+span{margin-left:9px}.legend span:before{margin-right:5px}}
+@media(max-width:1000px){.preset svg{margin:0 0 5px}}
+@media(max-width:800px){.preset svg{margin:0 11px 0 0}#reset svg{margin:0}}
+@media(max-width:650px){header{gap:0}.actions{margin-top:12px}.preset svg{margin:0 0 6px}#reset svg{margin-right:6px}.metric .row{flex-wrap:wrap;gap:4px}.legend span:before{margin-right:4px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div>
+<div class="eyebrow">ECE 3101 <span>Module 03 &nbsp;·&nbsp; Web Audio Lab</span></div>
+<h1>Fourier Series Synthesizer</h1>
+</div>
+<div class="actions">
+<button id="reset" title="Reset all controls and stop audio" aria-label="Reset"><svg viewBox="0 0 24 24"><path d="M3 5v6h6M3.5 10a9 9 0 1 1 2.6 8.7"/></svg><span>Reset</span></button>
+<button id="audio" aria-pressed="false"><svg viewBox="0 0 20 20"><path id="playIcon" d="M4 2L18 10 4 18Z"/></svg><span id="audioText">Play Synthesized Audio</span></button>
+</div>
+</header>
+<div id="warning" role="status" hidden></div>
+<section class="box deck" aria-label="Synthesis controls">
+<div class="presets" role="group" aria-label="Target waveform">
+<button class="preset" data-id="square" aria-pressed="true"><svg viewBox="0 0 52 32"><path d="M2 27V5H14V27H26V5H38V27H50V5"/></svg><span>Square Wave<small>1/n decay · jump</small></span></button>
+<button class="preset" data-id="triangle" aria-pressed="false"><svg viewBox="0 0 52 32"><path d="M2 16L8 5 20 27 32 5 44 27 50 16"/></svg><span>Triangle Wave<small>1/n² decay · continuous</small></span></button>
+<button class="preset" data-id="saw" aria-pressed="false"><svg viewBox="0 0 52 32"><path d="M2 27L18 5V27L34 5V27L50 5V27"/></svg><span>Sawtooth Wave<small>1/n decay · all harmonics</small></span></button>
+<button class="preset" data-id="rect" aria-pressed="false"><svg viewBox="0 0 52 32"><path d="M2 27C7 -2 13 -2 18 27C23 -2 29 -2 34 27C39 -2 45 -2 50 27"/></svg><span>Full-Wave Rectified Sine<small>|sin(t)| · continuous</small></span></button>
+</div>
+<div class="controls">
+<div class="slider"><label for="order"><span>Harmonic limit <i class="math">N</i></span><output id="nOut" for="order"></output></label><input type="range" id="order" min="1" max="50" value="9" step="1"></div>
+<div class="slider"><label for="freq"><span>Frequency <i class="math">f<sub>0</sub></i></span><output id="fOut" for="freq"></output></label><input type="range" id="freq" min="110" max="440" value="220" step="1"></div>
+<div class="slider"><label for="amp"><span>Amplitude <i class="math">A</i></span><output id="aOut" for="amp"></output></label><input type="range" id="amp" min="0.1" max="2" value="1" step="0.1"></div>
+<div id="waveRange">
+<div class="parameter">Square wave range</div>
+<div role="group" aria-label="Square wave range" class="select"><button id="bipolar" aria-pressed="true">Zero mean</button><button id="unipolar" aria-pressed="false">[0, A]</button></div>
+</div>
+<div class="phase">
+<span id="phaseLabel">Randomize Phases</span>
+<div class="row">
+<button id="phase" role="switch" aria-checked="false" aria-labelledby="phaseLabel">Off</button>
+<button id="shuffle" aria-label="Reshuffle phases" title="Reshuffle phases" disabled><svg viewBox="0 0 24 24"><path d="M3 6h2c6 0 7 12 13 12h3m-3-3 3 3-3 3M3 18h2c2 0 3.5-1.5 5-3.6M14 9.5C15.5 7 16.5 6 18 6h3m-3-3 3 3-3 3"/></svg></button>
+</div>
+</div>
+</div>
+</section>
+<div class="charts">
+<section class="box plot">
+<div class="heading"><h2>Time-domain waveform</h2><div class="legend"><span><i class="math">x(t)</i></span><span><i class="math">x<sub>N</sub>(t)</i></span></div></div>
+<div class="frame"><canvas id="time" tabindex="0" role="img" aria-label="Target and synthesis over two periods. Use left and right arrows to inspect time samples."></canvas><div id="timeTip" class="tip" hidden></div></div>
+</section>
+<section class="box plot">
+<div class="heading"><h2>Discrete spectrum</h2><div class="select" role="group" aria-label="Spectrum representation">
+<button id="one" aria-pressed="true" title="One-sided cosine amplitudes"><i class="math">C<sub>n</sub></i></button><button id="two" aria-pressed="false" title="Two-sided complex magnitudes"><i class="math">|D<sub>n</sub>|</i></button>
+</div></div>
+<div class="frame"><canvas id="spec" tabindex="0" role="img" aria-label="Magnitude and phase stems. Use left and right arrows to inspect harmonic coefficients."></canvas><div class="tip" id="specTip" hidden></div></div>
+</section>
+</div>
+<div class="metrics">
+<section class="box metric">
+<div class="measure"><h3>Parseval energy meter</h3><strong id="percent"></strong></div>
+<div class="meter" id="progress" role="progressbar" aria-label="Fraction of target power retained" aria-valuemin="0" aria-valuemax="100"><div id="bar"></div></div>
+<div class="row"><span id="ratio"></span><span id="count"></span></div>
+</section>
+<section class="box metric gibbs">
+<div class="measure"><h3>Gibbs overshoot</h3><strong id="gibbs"></strong></div>
+<p id="gibbsNote"></p>
+</section>
+</div>
+<details>
+<summary><svg viewBox="0 0 24 24"><path d="M12 6C9 4 6 4 2 5v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1v14"/></svg>Fourier coefficients &amp; lab notes<svg viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg></summary>
+<div class="notes">
+<div><h3>From spectrum to waveform</h3>
+<p class="eq">x<sub>N</sub>(t) = C<sub>0</sub> + ∑<sub>n=1</sub><sup>N</sup> C<sub>n</sub> cos(nω<sub>0</sub>t + θ<sub>n</sub>)</p>
+<p class="eq">ω<sub>0</sub> = 2π/T<sub>0</sub> = 2πf<sub>0</sub></p>
+<p class="eq" id="formula"></p><p id="explain"></p>
+<p>For n &gt; 0, D<sub>n</sub> = ½C<sub>n</sub>e<sup>jθₙ</sup> and D<sub>−n</sub> = D<sub>n</sub>*. The DC term D<sub>0</sub> = C<sub>0</sub> is the mean. A zero coefficient has no phase. Inspect either plot by pointing, tapping, or using the arrow keys.</p></div>
+<div><h3>Power, phase and sound</h3>
+<p class="eq">P<sub>N</sub> = C<sub>0</sub>² + ½ ∑<sub>n=1</sub><sup>N</sup> C<sub>n</sub>²</p>
+<p>The fraction P<sub>N</sub> / P<sub>x</sub> also equals the fraction of energy retained over one period. N is the highest included harmonic index. DC is counted in power and excluded from the harmonic count.</p>
+<p>Set N to 1, start audio, then increase N. Switch on random phases and compare the waveform, power and timbre. The same phases persist as you adjust N. Shuffling preserves power but changes the approximation error.</p>
+<p>Audio omits DC and harmonics at or above the device’s Nyquist frequency. Playback uses a low fixed gain. At a jump, the ideal waveform is shown with a dashed connector and the series converges to the midpoint.</p></div>
+</div>
+</details>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), PI=Math.PI, TAU=2*PI;
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
+const fmt=(v,d=3)=>Number(v.toFixed(d)).toString().replace('-','−');
+const pressed=(id,on)=>$(id).setAttribute('aria-pressed',String(on));
+const initial=()=>({wave:'square',N:9,f:220,A:1,uni:false,random:false,two:false,angles:[]});
+let s=initial(),model;
+const blue='#185ce4',violet='#7946cc',ink='#526681',grid='#e5ebf3',axis='#b3c1d4';
+function randomAngles(){
+  s.angles=Array.from({length:51},()=>TAU*(Math.random()-.5));
+}
+// u = t/T0. Use the actual period of the rectified signal.
+function series({wave,N,A,uni,random,angles}){
+  let dc=0,power=A*A,jump=0,peak=null,formula,rule,ideal;
+  const terms=[], k=Math.ceil(N/2);
+  if(wave==='square'){
+    jump=uni?A:2*A;
+    dc=uni?A/2:0;
+    if(uni)power/=2;
+    ideal=u=>Math.abs(u*2-Math.round(2*u))<1e-12?dc:(u-Math.floor(u)<.5?A:2*dc-A);
+    peak=1/(4*k);
+    formula=uni?'x(t) = A[1 + sgn(sin(ω₀t))]/2':'x(t) = A sgn(sin(ω₀t))';
+    rule=(uni?'C₀ = A/2, Cₙ = 2A/(πn)':'C₀ = 0, Cₙ = 4A/(πn)')+' for odd n. Even harmonics vanish. θₙ = −π/2 for odd n.';
+  }else if(wave==='triangle'){
+    power/=3;
+    ideal=u=>A*(1-4*Math.abs(u+.25-Math.floor(u+.25)-.5));
+    formula='x(t) = (2A/π) arcsin(sin(ω₀t))';
+    rule='C₀ = 0, Cₙ = 8A/(π²n²) for odd n. Even harmonics vanish. θₙ alternates between −π/2 and +π/2, starting at n = 1.';
+  }else if(wave==='saw'){
+    power/=3;jump=2*A;
+    ideal=u=>Math.abs(u-Math.round(u))<1e-12?0:A*(2*(u-Math.floor(u))-1);
+    peak=1-1/(2*(N+1));
+    formula='x(t) = A(2t/T₀ − 1),  0 < t < T₀';
+    rule='Repeat this rising ramp every T₀. C₀ = 0, Cₙ = 2A/(πn) and θₙ = +π/2 for every positive n.';
+  }else{
+    dc=2*A/PI;power/=2;
+    ideal=u=>A*Math.abs(Math.sin(PI*u));
+    formula='x(t) = A |sin(ω₀t/2)|';
+    rule='Rectification doubles the original frequency. Here f₀ is the repetition rate after rectification. C₀ = 2A/π, Cₙ = 4A/[π(4n² − 1)] and θₙ = π.';
+  }
+  let retained=dc*dc,count=0;
+  for(let n=1;n<=N;n++){
+    let c=0,theta=0;
+    if(wave==='square'&&n%2){c=2*jump/(PI*n);theta=-PI/2}
+    if(wave==='triangle'&&n%2){c=8*A/(PI*n)**2;theta=n%4===1?-PI/2:PI/2}
+    if(wave==='saw'){c=2*A/(PI*n);theta=PI/2}
+    if(wave==='rect'){c=4*A/(PI*(4*n*n-1));theta=PI}
+    if(c){count++;if(random)theta=angles[n]}
+    terms.push({n,c,theta});retained+=.5*c*c;
+  }
+  const active=terms.filter(t=>t.c);
+  function value(u){
+    let v=dc;
+    for(const h of active)v+=h.c*Math.cos(TAU*h.n*u+h.theta);
+    return v;
+  }
+  // The first extrema beside a jump follow from the finite cosine sum.
+  const overshoot=jump&&!random?Math.max(0,(value(peak)-A)/jump*100):null;
+  return {dc,power,retained,terms,active,count,ideal,value,jump,peak,overshoot,formula,rule};
+}
+function updateControls(){
+  document.querySelectorAll('.preset').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===s.wave));
+  for(const [id,v,out,label] of [['order',s.N,'nOut',s.N],['freq',s.f,'fOut',s.f+' Hz'],['amp',s.A,'aOut',s.A.toFixed(1)]]){
+    const input=$(id);input.value=v;input.style.setProperty('--fill',100*(v-input.min)/(input.max-input.min)+'%');$(out).value=label;
+  }
+  pressed('bipolar',!s.uni);pressed('unipolar',s.uni);
+  $('waveRange').hidden=s.wave!=='square';
+  document.querySelector('.controls').classList.toggle('other',s.wave!=='square');
+  pressed('one',!s.two);pressed('two',s.two);
+  $('phase').textContent=s.random?'On':'Off';$('phase').setAttribute('aria-checked',s.random);
+  $('shuffle').disabled=!s.random;
+}
+function updateMetrics(){
+  const m=model,pct=100*m.retained/m.power;
+  $('percent').textContent=pct>=99.995?'>99.99%':pct.toFixed(2)+'%';
+  $('bar').style.width=pct+'%';$('progress').setAttribute('aria-valuenow',pct.toFixed(6));
+  const powerText=v=>Number(v.toPrecision(pct>99.99?7:5)).toString();
+  $('ratio').innerHTML='P<sub>N</sub> / P<sub>x</sub> = '+powerText(m.retained)+' / '+powerText(m.power);
+  $('count').textContent=m.count+' nonzero harmonic'+(m.count===1?'':'s')+' through N = '+s.N;
+  $('gibbs').classList.toggle('muted',m.overshoot===null);
+  document.querySelector('.gibbs').classList.toggle('inactive',m.overshoot===null);
+  $('gibbs').textContent=m.overshoot===null?'N/A':m.overshoot.toFixed(2)+'%';
+  $('gibbsNote').textContent=!m.jump?'The target is continuous. There is no jump to use as a reference for Gibbs overshoot.':
+    s.random?'Randomized phases change the waveform. Restore the target phases to measure Gibbs overshoot.':
+    'The peak is '+fmt(m.value(m.peak),4)+' and the target maximum is '+fmt(s.A)+'. Overshoot is measured relative to the jump of '+fmt(m.jump)+' and approaches 8.95% as N increases.';
+  $('formula').textContent=m.formula;
+  $('explain').textContent=m.rule+(s.random?' These are the target phases. The synthesis uses randomized phases.':'');
+}
+const cursors={time:null,spec:null};
+function surface(id){
+  const canvas=$(id),rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height,dpr=window.devicePixelRatio||1;
+  const W=Math.round(w*dpr),H=Math.round(h*dpr);
+  if(W!==canvas.width||H!==canvas.height){canvas.width=W;canvas.height=H}
+  const c=canvas.getContext('2d');
+  c.setTransform(W/w,0,0,H/h,0,0);c.clearRect(0,0,w,h);
+  const font=(w<425?11:12);
+  function line(x,y,X,Y,color=grid,width=1,dash=[]){
+    c.beginPath();c.setLineDash(dash);c.moveTo(x,y);c.lineTo(X,Y);c.strokeStyle=color;c.lineWidth=width;c.stroke();c.setLineDash([]);
+  }
+  function label(str,x,y,align='center',color=ink,weight=450,size=font){
+    c.font=weight+' '+size+'px -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif';
+    c.textAlign=align;c.textBaseline='middle';c.fillStyle=color;c.fillText(str,x,y);
+  }
+  function dot(x,y,r,color,ring=0){
+    c.beginPath();c.arc(x,y,r,0,TAU);c.fillStyle=color;c.fill();
+    if(ring){c.lineWidth=ring;c.strokeStyle='white';c.stroke()}
+  }
+  return {c,w,h,line,label,dot};
+}
+function tip(id,x,y,html){
+  const box=$(id+'Tip');box.innerHTML=html;box.hidden=false;
+  const frame=box.parentElement;
+  box.style.left=clamp(x+box.offsetWidth+16<frame.clientWidth?x+14:x-box.offsetWidth-14,0,frame.clientWidth-box.offsetWidth)+'px';
+  box.style.top=clamp(y-box.offsetHeight/2,0,frame.clientHeight-box.offsetHeight)+'px';
+}
+function stepFor(v){
+  const factor=10**Math.floor(Math.log10(v));
+  return factor*([1,1.5,2,2.5,3,4,5,6,7.5,8,10].find(x=>x>=v/factor-1e-9)||10);
+}
+let timeScale,specScale;
+function drawTime(){
+  const {c,w,h,line,label,dot}=surface('time'),m=model;
+  const L=w<440?45:48,R=w-14,T=27,B=h-47;
+  const X=u=>L+(u+1)*(R-L)/2;
+  timeScale={L,R};
+  const points=Math.max(1200,Math.ceil(w*2),s.N*64);
+  const values=new Float64Array(points+1);
+  let lo=(s.wave==='rect'||(s.wave==='square'&&s.uni))?0:-s.A,hi=s.A;
+  for(let i=0;i<=points;i++){
+    const v=m.value(2*i/points-1);values[i]=v;lo=Math.min(lo,v);hi=Math.max(hi,v);
+  }
+  // Fixed axes as N changes for the standard bipolar waveforms.
+  let step=stepFor(Math.max(Math.abs(lo),hi)/3*1.04);
+  let ymin=-3*step,ymax=3*step;
+  if(s.wave==='rect'||(s.wave==='square'&&s.uni)){
+    step=stepFor((hi-lo)*1.04/5);ymin=step*Math.floor((lo-.02*s.A)/step);ymax=step*Math.ceil((hi+.02*s.A)/step);
+  }
+  const Y=v=>B-(B-T)*(v-ymin)/(ymax-ymin);
+  label('Amplitude',3,10,'left',ink,600);
+  label((w>415?'ω₀ = 2π/T₀     ·     ':'')+'T₀ = '+(1000/s.f).toFixed(3)+' ms',R,10,'right',ink,500);
+  for(let i=0;i<=Math.round((ymax-ymin)/step);i++){
+    const v=ymin+i*step,y=Y(v);
+    line(L,y,R,y,Math.abs(v)<1e-9?axis:grid);
+    label(fmt(v,4),L-9,y,'right');
+  }
+  for(let i=-4;i<=4;i++){
+    const x=X(i/4);line(x,T,x,B,i===0?axis:grid);
+    if(w>490||i%2===0)label(fmt(i/4),x,B+16);
+  }
+  label('Time  t / T₀',(L+R)/2,h-8,'center',ink,550);
+  c.save();c.beginPath();c.rect(L-1,T-1,R-L+2,B-T+2);c.clip();
+  const path=new Path2D();
+  for(let i=0;i<=points;i++)path.lineTo(X(2*i/points-1),Y(values[i]));
+  const fill=new Path2D(path);fill.lineTo(R,Y(0));fill.lineTo(L,Y(0));fill.closePath();
+  c.fillStyle='#2265e80b';c.fill(fill);
+  c.beginPath();
+  const segments=s.wave==='square'?4:s.wave==='saw'?2:0;
+  if(segments){
+    for(let i=0;i<segments;i++){
+      const a=-1+i*2/segments,b=a+2/segments;
+      c.lineTo(X(a),Y(m.ideal(a+1e-8)));c.lineTo(X(b),Y(m.ideal(b-1e-8)));
+    }
+  }else for(let i=0;i<=800;i++)c.lineTo(X(i/400-1),Y(m.ideal(i/400-1)));
+  c.setLineDash([6,5]);c.strokeStyle='#8996a8';c.lineWidth=2;c.stroke();c.setLineDash([]);
+  c.lineWidth=w<450?2.1:2.6;c.lineJoin='round';c.strokeStyle=blue;c.stroke(path);
+  if(m.overshoot>0)dot(X(s.wave==='saw'?m.peak-1:m.peak),Y(m.value(m.peak)),4.8,'#ea771b',1.6);
+  c.restore();
+  const u=cursors.time;
+  if(u!==null){
+    const x=X(u),v=m.value(u);line(x,T,x,B,'#697d99',1,[3,3]);
+    dot(x,Y(m.ideal(u)),4,'#8390a8',1.4);dot(x,Y(v),4.5,blue,1.5);
+    tip('time',x,Y(v),'<strong>t / T₀ = '+fmt(u,4)+'</strong><br>t = '+fmt(1000*u/s.f,4)+' ms<br>x(t) = '+fmt(m.ideal(u),5)+'<br>x<sub>N</sub>(t) = '+fmt(v,5));
+  }else $('timeTip').hidden=true;
+}
+function coefficient(n){
+  if(!n)return {mag:model.dc,angle:0};
+  const term=model.terms[Math.abs(n)-1];
+  return {mag:term.c/(s.two?2:1),angle:n<0?-term.theta:term.theta};
+}
+function drawSpectrum(){
+  const {w,h,line,label,dot}=surface('spec');
+  const L=w<440?43:48,R=w-13,T=29,B=h-47,M=T+(B-T)*.46,Q=M+38;
+  const min=s.two?-s.N:0,max=s.N;
+  const offset=(R-L)/(max-min+.62);
+  const X=n=>L+offset*(n-min+.31);
+  specScale={min,max,L,offset};
+  const ceiling=stepFor(Math.max(model.dc,...model.active.map(a=>a.c/(s.two?2:1)))*1.015);
+  const Y=v=>M-(M-T)*v/ceiling,Z=v=>(Q+B)/2-(B-Q)*v/TAU;
+  label('Magnitude  '+(s.two?'|Dₙ|':'Cₙ'),3,10,'left',blue,650,13);
+  label(s.two?'Two-sided':'One-sided',R,10,'right',ink,500);
+  label('Phase  '+(s.two?'∠Dₙ':'θₙ')+'  (rad)',3,M+19,'left',violet,650,13);
+  const limit=Math.max(3,Math.floor((R-L)/31));
+  const skip=[1,2,3,4,5,6,8,10,15,20,25,50].find(v=>(max-min)/v<=limit);
+  for(let n=min;n<=max;n++){
+    if(n%skip!==0&&n!==min&&n!==max)continue;
+    if(n!==max&&n!==min&&n!==0&&(max-Math.abs(n))*offset<23)continue;
+    const x=X(n);line(x,T,x,M,grid);line(x,Q,x,B,grid);label(fmt(n),x,B+16);
+  }
+  for(let i=0;i<=2;i++){
+    const v=ceiling*i/2;line(L,Y(v),R,Y(v),i?grid:axis);label(fmt(v,4),L-8,Y(v),'right');
+  }
+  for(let i=-2;i<=2;i++){
+    const y=Z(i*PI/2);line(L,y,R,y,i?grid:axis);
+    label(['−π','−π/2','0','π/2','π'][i+2],L-8,y,'right');
+  }
+  const r=clamp(offset*.24,1.55,4.2),width=clamp(offset*.14,1.2,2.6);
+  for(let n=min;n<=max;n++){
+    const {mag,angle}=coefficient(n),x=X(n);
+    if(!mag){dot(x,M,Math.min(2.5,r),'#a7b6cd');continue}
+    line(x,M,x,Y(mag),blue,width);dot(x,Y(mag),r,blue);
+    line(x,Z(0),x,Z(angle),violet,width);dot(x,Z(angle),r,violet);
+  }
+  label('Harmonic index  n',(L+R)/2,h-8,'center',ink,550);
+  let n=cursors.spec;
+  if(n!==null){
+    n=clamp(n,min,max);const x=X(n),{mag,angle}=coefficient(n);
+    line(x,T,x,B,'#455d84',1,[3,3]);dot(x,Y(mag),5,blue,1.5);
+    if(mag)dot(x,Z(angle),5,violet,1.5);
+    tip('spec',x,(T+B)/2,'<strong>n = '+fmt(n)+(n===0?' · DC':' · '+fmt(n*s.f)+' Hz')+'</strong><br>'+(s.two?'|Dₙ|':'Cₙ')+' = '+fmt(mag,7)+'<br>'+(s.two?'∠Dₙ':'θₙ')+' = '+(mag?fmt(angle/PI,4)+'π rad':'undefined'));
+  }else $('specTip').hidden=true;
+}
+// Crossfade successive tables at a shared fundamental phase. The DC term
+// contributes to the meter, but is deliberately excluded from playback.
+let ctx=null,voice=null,playing=false,request=0;
+function audioTable(context,rotation=0){
+  const re=new Float32Array(s.N+1),im=new Float32Array(s.N+1);
+  for(const {n,c,theta} of model.active){
+    if(n*s.f>=context.sampleRate/2)continue;
+    const phase=theta+rotation*n;
+    re[n]=c*Math.cos(phase);
+    im[n]=-c*Math.sin(phase);
+  }
+  return context.createPeriodicWave(re,im,{disableNormalization:true});
+}
+function release(v,at){
+  if(!v)return;
+  const gain=v.gain.gain;
+  const begin=clamp((at-v.start)/.018,0,1)*v.level;
+  gain.cancelScheduledValues(at);
+  gain.setValueAtTime(begin,at);gain.linearRampToValueAtTime(0,at+.018);
+  v.osc.stop(at+.022);
+}
+function playCurrent(){
+  if(!playing||!ctx||ctx.state!=='running')return;
+  const start=ctx.currentTime+.004;
+  const rotation=voice?(voice.rotation+TAU*voice.freq*(start-voice.start))%TAU:0;
+  const osc=ctx.createOscillator(),gain=ctx.createGain();
+  osc.setPeriodicWave(audioTable(ctx,rotation));osc.frequency.value=s.f;
+  const level=.085;
+  gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(level,start+.018);
+  osc.connect(gain);gain.connect(ctx.destination);osc.onended=()=>{osc.disconnect();gain.disconnect()};
+  release(voice,start);osc.start(start);voice={osc,gain,rotation,freq:s.f,start,level};
+  $('warning').hidden=s.N*s.f<ctx.sampleRate/2;
+  $('warning').textContent='The audio device omits harmonics at or above '+ctx.sampleRate/2+' Hz. The plots include all selected harmonics.';
+}
+function audioUI(){
+  $('audioText').textContent=playing?'Stop Audio':'Play Synthesized Audio';
+  $('playIcon').setAttribute('d',playing?'M3 3H17V17H3Z':'M4 2L18 10 4 18Z');
+  pressed('audio',playing);
+}
+function stopAudio(){
+  request++;playing=false;
+  if(voice){release(voice,Math.max(voice.start,ctx.currentTime));voice=null}
+  $('warning').hidden=true;audioUI();
+}
+function audioError(){
+  stopAudio();$('warning').hidden=false;
+  $('warning').textContent='Audio could not start. Open the HTML file in a browser with Web Audio enabled and press Play again.';
+}
+$('audio').addEventListener('click',async()=>{
+  if(playing){stopAudio();return}
+  const token=++request;playing=true;audioUI();
+  try{
+    if(!ctx||ctx.state==='closed')ctx=new (window.AudioContext||window.webkitAudioContext)();
+    await ctx.resume();if(token!==request)return;
+    playCurrent();
+  }catch(e){if(token===request)audioError()}
+});
+window.addEventListener('pagehide',stopAudio);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)stopAudio()});
+function clearCursors(){cursors.time=cursors.spec=null}
+function draw(){drawTime();drawSpectrum()}
+function render(sound=true){
+  clearCursors();model=series(s);updateControls();updateMetrics();draw();
+  if(sound&&playing){try{playCurrent()}catch(e){audioError()}}
+}
+for(const [id,field] of [['order','N'],['freq','f'],['amp','A']]){
+  $(id).addEventListener('input',e=>{s[field]=+e.target.value;render()});
+}
+document.querySelectorAll('.preset').forEach(b=>b.onclick=()=>{s.wave=b.dataset.id;render()});
+$('bipolar').onclick=()=>{s.uni=false;render()};
+$('unipolar').onclick=()=>{s.uni=true;render()};
+$('phase').onclick=()=>{s.random=!s.random;if(s.random)randomAngles();render()};
+$('shuffle').onclick=()=>{randomAngles();render()};
+$('one').onclick=()=>{s.two=false;render(false)};
+$('two').onclick=()=>{s.two=true;render(false)};
+$('reset').onclick=()=>{stopAudio();s=initial();render()};
+for(const id of ['time','spec']){
+  const el=$(id),time=id==='time',paint=time?drawTime:drawSpectrum;
+  function inspect(e){
+    const x=e.clientX-el.getBoundingClientRect().left;
+    const {min,max,offset,L}=specScale;
+    cursors[id]=time?clamp(2*(x-timeScale.L)/(timeScale.R-timeScale.L)-1,-1,1):
+      clamp(Math.round((x-L)/offset-.31+min),min,max);
+    paint();
+  }
+  function clear(){cursors[id]=null;paint()}
+  el.addEventListener('pointerdown',inspect);
+  el.addEventListener('pointermove',inspect);
+  el.addEventListener('pointerleave',e=>{if(e.pointerType!=='touch')clear()});
+  el.addEventListener('blur',clear);
+  el.addEventListener('keydown',e=>{
+    if(e.key==='Escape'){clear();return}
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const a=time?-1:specScale.min,b=time?1:specScale.max;
+    const step=time?(e.shiftKey ? .05 : .001):1;
+    cursors[id]=e.key==='Home'?a:e.key==='End'?b:clamp((cursors[id]??0)+(e.key==='ArrowLeft'?-step:step),a,b);
+    paint();
+  });
+}
+render();
+window.addEventListener('resize',draw);
+if(window.ResizeObserver){
+  const observer=new ResizeObserver(draw);
+  for(const el of document.querySelectorAll('.frame'))observer.observe(el);
+}
+</script>
+</body>
+</html>
