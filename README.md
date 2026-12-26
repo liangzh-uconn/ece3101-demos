@@ -6,7 +6,7 @@ Browser-based interactive visual laboratories for **ECE 3101 (Signals & Systems)
 
 ---
 
-## Live Interactive Demonstrations (8 Live)
+## Live Interactive Demonstrations (10 Live)
 
 | Module | Demo | Live Link | Course Alignment |
 | :--- | :--- | :--- | :--- |
@@ -17,6 +17,8 @@ Browser-based interactive visual laboratories for **ECE 3101 (Signals & Systems)
 | **Module 3** | Fourier Series Synthesizer & Web Audio Lab (`C_n` / `|D_n|`, Parseval, Gibbs & phase randomization) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m3-fourier-series.html) | Weeks 5–6 (`L10–L11`, W05 Discussion) |
 | **Module 4** | Sampling & Aliasing Simulator (Nyquist rate, spectral replication `X_s(ω)`, audio & STFT) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m4-sampling-aliasing.html) | Week 10 (`L16–L17`, W10 Discussion, Lab 3) |
 | **Module 5** | Poles, Zeros & Stability Lab (v2) (`H(s)`, zero `z_1`, feedback gain `K`, PI control & `e_ss`) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m5-roots-stability.html) | Weeks 11–12 (`L19–L20`, W12 Discussion, Lab 4) |
+| **Module 5** | Magnetic Levitation: Linearization, Saturation & Poles (linear vs. nonlinear, 1.25× current limit & PI mapping) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m5-maglev.html) | Week 12 (`L20`, Lab 4 Classroom Demo) |
+| **Module 5** | Inverted Pendulum: State Feedback, Pole Scale & Force Limit (4-state cart-pole, pole scale `α` & 3.5 N limit) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m5-invtpen) | Week 12 (`L20`, Lab 4 Extension) |
 | **Module 6** | Pole–Zero, Bode Plot & Filter Design Lab (Full) (`H(jω)`, Butterworth & 60 Hz ECG notch) | [Launch](https://liangzh-uconn.github.io/ece3101-demos/m6-pole-zero-bode.html) | Weeks 13–14 (`L21–L24`, W13–W14 Discussions, Lab 5) |
 
 ### Planned Module
