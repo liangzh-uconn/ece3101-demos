@@ -506,7 +506,7 @@
         Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
       </p>
       <div class="hero-stats">
-        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">8 Live Demos</span></span>
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">10 Live Demos</span></span>
         <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
         <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
       </div>
@@ -517,7 +517,7 @@
     <div class="toolbar">
       <div class="filter-group" role="tablist" aria-label="Filter demos by status">
         <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
-        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">8</span>)</button>
+        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">10</span>)</button>
         <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
       </div>
       <nav class="module-jump" aria-label="Jump to module">
@@ -757,6 +757,8 @@
         <span class="module-weeks">Weeks 11&ndash;12 &bull; Lectures 18&ndash;20 &bull; Lab 4</span>
       </div>
       <div class="cards-grid">
+
+        <!-- M5 Demo 1: Poles, Zeros & Stability Lab (v2) -->
         <article class="card live" data-status="live">
           <div>
             <div class="card-top">
@@ -779,6 +781,55 @@
             </a>
           </div>
         </article>
+
+        <!-- M5 Demo 2: Magnetic Levitation Lab 4 Demo -->
+        <article class="card live" data-status="live">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lecture 20 &bull; Lab 4 Classroom Demo</span>
+            </div>
+            <h3>Magnetic Levitation: Linearization, Saturation &amp; Poles</h3>
+            <p>
+              Compare linear, nonlinear, and coil-current-saturated (1.25&times;) magnetic levitation models sharing identical local poles (&minus;1, &minus;2), then tune gains (k<sub>p</sub>, k<sub>v</sub>), apply downward pushes, and map closed-loop poles to Lab 4 PI control.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">Linear vs. Nonlinear</span>
+              <span class="topic-pill">Current Saturation</span>
+              <span class="topic-pill">Lab 4 Maglev &amp; PI</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m5-maglev.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
+          </div>
+        </article>
+
+        <!-- M5 Demo 3: Inverted Pendulum on a Cart -->
+        <article class="card live" data-status="live">
+          <div>
+            <div class="card-top">
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
+              <span class="usage-tag">Lecture 20 &bull; Lab 4 Extension</span>
+            </div>
+            <h3>Inverted Pendulum: State Feedback, Pole Scale &amp; Force Limit</h3>
+            <p>
+              Compare linear, nonlinear, and motor-force-limited (3.5 N) cart-pole models from 3&deg; vs. 22&deg; tilt, apply cart impulses, toggle open/closed loop, and scale desired poles (&alpha;) to see faster designs demand higher actuator force.
+            </p>
+            <div class="card-tags">
+              <span class="topic-pill">4-State Cart-Pole</span>
+              <span class="topic-pill">Pole Placement (&alpha;)</span>
+              <span class="topic-pill">Force Saturation</span>
+            </div>
+          </div>
+          <div class="card-actions">
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m5-invtpen" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
+          </div>
+        </article>
+
       </div>
     </section>
 
