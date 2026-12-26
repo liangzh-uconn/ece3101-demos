@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ECE 3101 · Time-Domain Signal Transformation Sandbox</title>
+<style>
+:root{--ink:#16253e;--muted:#586981;--line:#dce3ef;--blue:#205fe5;--teal:#008878;--purple:#8352d5;--gold:#efa92f;--gray:#79869b;--math:Cambria,"Times New Roman",serif}
+*{box-sizing:border-box}
+body{background:#f4f7fc;margin:0;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+button,select,input{font:inherit;color:inherit;cursor:pointer}
+button,select{border:1px solid #d5deeb;background:#fff;border-radius:8px;font-weight:550}
+button{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:34px;padding:0 12px}
+button:hover,select:hover{border-color:#9aafd2;background-color:#f7faff}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid #5899f6;outline-offset:3px}
+[hidden]{display:none!important}
+svg{display:block}button svg,.icon{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.wrap{width:min(1350px,94%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,header .wrap,.brand,.actions,.heading,.legend,.toggle,.field,.steps,.preset,.parts,.slider,.foot,.energyTitle{display:flex;align-items:center}
+.row,header .wrap,.heading,.field,.foot,.energyTitle{justify-content:space-between;gap:12px}
+header .wrap{height:62px}
+.brand{gap:13px;font-size:14px;color:var(--muted);font-weight:500}
+.brand b{font-weight:720;font-size:17px;color:var(--ink);letter-spacing:-.35px}
+.logo{background:var(--blue);color:white;border-radius:9px;width:34px;height:34px;padding:5px}
+.slash{color:#bdc8d7;font-size:18px}
+.actions{gap:10px;font-size:14px}
+#expand{width:36px;padding:0}
+.heading{margin:23px 0 19px;flex-wrap:wrap}
+h1,h2,p{margin:0}
+h1{font-weight:700;font-size:clamp(25px,2.25vw,34px);line-height:1.19;letter-spacing:-.9px}
+h2{font-size:18px;line-height:1.25;font-weight:650;letter-spacing:-.35px}
+.preset{gap:12px;font-size:14px;color:var(--muted);font-weight:550}
+.selectBox{position:relative;display:flex;align-items:center;color:var(--ink)}
+select{appearance:none;-webkit-appearance:none;padding:0 38px 0 46px;height:43px;max-width:100%;width:345px;font-size:14px;box-shadow:0 1px 3px #1c345507}
+.selectBox svg{position:absolute;pointer-events:none}
+#shape{left:14px;width:22px;height:22px;color:var(--blue)}
+.chev{right:12px;color:var(--muted)}
+.card{background:#fff;border:1px solid var(--line);border-radius:15px;box-shadow:0 2px 5px #23395604,0 4px 12px #23395603;min-width:0}
+.primary{display:grid;grid-template-columns:minmax(0,1fr) clamp(290px,25vw,344px)}
+.chart,.controls,.components,.energy{min-width:0;padding:22px 24px}
+.chart{display:flex;flex-direction:column}
+.controls{border-left:1px solid var(--line);background:#fbfcff;border-radius:0 15px 15px 0;display:flex;flex-direction:column;justify-content:space-between;gap:17px}
+.math,i,sub{font-family:var(--math);font-weight:400}
+i{font-size:1.12em}
+sub{vertical-align:-.23em;font-size:.74em;font-style:italic}
+.math{font-size:18px}
+.math i{font-size:1em}
+.titlegroup{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+#equation{color:#114fc5;background:#edf4ff;border-radius:7px;padding:3px 11px;font-size:20px}
+.toggle{position:relative;gap:8px;cursor:pointer;font-weight:500;color:#465a75;font-size:13px;white-space:nowrap;min-height:28px}
+.toggle input,.parts input{position:absolute;opacity:0;left:0}
+.switch{border-radius:16px;background:#c2ccda;width:32px;height:18px;display:inline-flex;align-items:center;padding:3px}
+.switch:after{content:"";width:12px;height:12px;border-radius:50%;background:#fff;box-shadow:0 1px 3px #11223322;transition:transform .15s}
+input:checked+.switch{background:var(--blue)}
+input:checked+.switch:after{transform:translateX(14px)}
+input:focus-visible+span{outline:3px solid #5899f6;outline-offset:2px}
+.legend{gap:20px;flex-wrap:wrap;margin:12px 0 3px}
+.legend button{padding:0;min-height:27px;background:none;font-size:13px;color:#42546e;font-weight:500;border:0;border-radius:3px;gap:6px}
+.legend button:hover{text-decoration:underline}
+.legend button[aria-pressed=false]{opacity:.52;text-decoration:line-through}
+.legend b{width:26px;border-top:3px solid var(--blue);border-radius:2px}
+.legend .orig{border-top:2.5px dashed var(--gray)}
+.legend .shift{border-color:var(--gold)}
+.legend .math{font-size:17px}
+.frame{position:relative;min-width:0;flex:1;min-height:clamp(230px,30vh,365px)}
+.plot{position:absolute;inset:0;width:100%;height:100%;overflow:visible;touch-action:pan-y;font-variant-numeric:tabular-nums}
+.plot text{user-select:none}
+.foot{border-top:1px solid #e7edf5;padding-top:11px;margin-top:6px;flex-wrap:wrap;gap:6px 18px;color:var(--muted);font-size:13px}
+.foot .math{font-size:16px;color:#344961}
+#support{font-size:16px;color:#1857cf}
+#formulaPanel{padding:11px 14px;margin-top:12px;display:flex;gap:7px 22px;flex-wrap:wrap;background:#f1f6ff;border-radius:9px;color:#184896;font-size:17px;align-items:center}
+#formulaPanel b{font:600 13px Arial,sans-serif}
+#stages{background:#f1f6ff;border-radius:8px;padding:8px 10px;margin-top:10px;font-size:14px;color:#174a9b}
+.field label{font-size:14px;font-weight:550;display:flex;align-items:baseline;gap:7px}
+.field i{font-size:19px;color:var(--blue);font-weight:500}
+.steps{border:1px solid #d5dfed;background:#fff;border-radius:7px;overflow:hidden}
+.steps button{border:0;border-radius:0;min-height:30px;width:27px;font-weight:400;color:#5c6c84;font-size:18px;padding:0}
+.steps button:disabled{color:#c0cad6;cursor:default}
+output{width:42px;font-variant-numeric:tabular-nums;text-align:center;font-weight:650;color:#1d51c7;font-size:15px}
+.slider{margin-top:7px;gap:10px;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+input[type=range]{min-width:0;appearance:none;-webkit-appearance:none;height:22px;margin:0;width:100%;background:transparent;--track:linear-gradient(to right,var(--blue) 0 var(--p),#dce4f1 var(--p) 100%)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;border-radius:5px;background:var(--track)}
+input[type=range]::-moz-range-track{height:5px;border-radius:5px;background:var(--track)}
+input[type=range]::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;background:white;border:4px solid var(--blue);box-shadow:0 1px 4px #113c8730;border-radius:50%;height:17px;width:17px;margin-top:-6px}
+input[type=range]::-moz-range-thumb{background:white;border:4px solid var(--blue);border-radius:50%;height:9px;width:9px}
+.play{display:flex;gap:7px}
+#animate{width:100%;color:white;background:var(--blue);border-color:var(--blue);height:44px;font-size:15px;font-weight:600;box-shadow:0 2px 3px #205fe521}
+#animate:hover{background:#164fc9}
+#finish{font-size:14px}
+#animate svg{fill:white;stroke:none}
+.lower{display:grid;grid-template-columns:1.27fr 1fr;gap:18px;margin:18px 0 25px}
+.parts{gap:18px}
+.parts label{display:flex;align-items:center;gap:6px;position:relative;cursor:pointer;font-size:14px;font-weight:500}
+.parts label:first-child{--tint:var(--teal)}
+.parts label:last-child{--tint:var(--purple)}
+.box{display:grid;place-items:center;border-radius:4px;border:1px solid var(--tint);width:16px;height:16px}
+input:checked+.box{background:var(--tint)}
+input:checked+.box:after{content:"";width:7px;height:4px;transform:translateY(-1px) rotate(-45deg);border:solid white;border-width:0 0 2px 2px}
+.components{display:flex;flex-direction:column}
+.components .frame{min-height:clamp(145px,18vh,240px);margin:10px 0 0}
+.components .foot{justify-content:space-evenly}
+#evenEq{color:#007e71}
+#oddEq{color:#7241bb}
+.energy{display:flex;flex-direction:column;justify-content:space-between;gap:13px}
+.factor{font-size:14px;color:#1c56ca;font-weight:600;display:flex;align-items:center;gap:9px}
+.factor .math{color:#42536c;font-size:17px}
+#factor{background:#eaf2ff;border-radius:6px;padding:4px 9px;font-variant-numeric:tabular-nums}
+.meter{display:grid;grid-template-columns:50px 1fr 83px;align-items:center;gap:8px}
+.meter .math{font-size:20px}
+.meter strong{font-size:17px;letter-spacing:.1px;font-variant-numeric:tabular-nums;text-align:right}
+.track{height:10px;border-radius:5px;overflow:hidden;display:flex;background:#edf1f7}
+.track span{display:block;height:100%;width:50%;border-radius:inherit}
+#baseBar{background:#94a2b7}
+#resultBar{background:var(--blue)}
+.result{color:#1758d9}
+.split{border-top:1px solid #e4eaf3;padding-top:12px;display:grid;gap:9px}
+.split .meter{grid-template-columns:auto 1fr 83px}
+.split .track span{border-radius:0}
+.teal{color:var(--teal)}.violet{color:#7340c6}
+.detail{font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:4px;font-variant-numeric:tabular-nums}
+.detail span{display:flex;gap:6px;align-items:center}
+.detail span:before{content:"";background:currentColor;width:8px;height:8px;border-radius:50%}
+.detail .math{font-size:16px}
+@media(min-width:1450px){.chart,.controls,.components,.energy{padding:25px 28px}}
+@media(max-height:820px) and (min-width:961px){
+ header .wrap{height:52px}.heading{margin:14px 0}.chart,.controls,.components,.energy{padding:16px 20px}.controls{gap:12px}.lower{margin-top:14px;gap:14px}.frame{min-height:210px}.components .frame{min-height:124px}.energy{gap:8px}.foot{padding-top:7px}.legend{margin-top:8px}.split{padding-top:8px}
+}
+@media(max-width:1080px){.chart,.controls,.components,.energy{padding:17px}.wrap{width:96%}.lower{grid-template-columns:1.15fr 1fr;gap:12px}.legend{gap:12px}.parts{gap:9px}.parts label{font-size:13px}.components .foot .math{font-size:15px}}
+@media(max-width:960px){.primary{grid-template-columns:1fr}.controls{border-left:0;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-radius:0 0 15px 15px;gap:14px 25px}.play{grid-column:1/-1;justify-content:center}#animate{max-width:300px}.lower{grid-template-columns:1fr}.components .frame{min-height:190px}.heading{gap:13px}.field label{gap:4px}.field label i{font-size:17px}.field{gap:3px}.controls h2{display:none}.wrap{width:94%}.preset>label{display:none}}
+@media(max-width:740px){.controls{grid-template-columns:1fr;gap:10px}.group{display:flex;align-items:center;gap:15px}.field{display:contents}.slider{flex:1;margin:0}.field label{width:105px}.steps{order:3}.brand{gap:7px}.brand span{display:none}.heading{margin:16px 0}.preset,.selectBox,select{width:100%}#animate{max-width:none}.row,.energyTitle{flex-wrap:wrap}.legend{gap:5px 15px}.chart,.controls,.components,.energy{padding:14px}.titlegroup{gap:9px}.parts{gap:15px}.components .foot{justify-content:space-around}.lower{margin-top:12px}h2{font-size:17px}.frame{min-height:245px}.meter{grid-template-columns:35px 1fr 73px}.split .meter{grid-template-columns:auto 1fr 73px}.meter strong{font-size:16px}#equation{font-size:18px}.legend button{font-size:12px}.legend .math{font-size:16px}}
+@media(max-width:510px){.legend .word{display:none}.legend b{width:21px}.group{gap:8px}.field label{font-size:13px;width:94px}.steps button{width:24px}.steps output{width:34px;font-size:14px}.slider{gap:5px}.chart>.row{gap:4px}.chart .toggle{font-size:12px}.chart .titlegroup{width:100%;justify-content:space-between}.legend{justify-content:space-between}.energyTitle{gap:7px}.factor{gap:4px}.factor .math{font-size:15px}.components .foot{gap:2px}.actions{gap:5px}.foot{gap:3px 14px}}
+@media print{body{background:white}button#reset,#expand,.play{display:none}*{print-color-adjust:exact}.card{break-inside:avoid}}
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<div class="brand"><svg class="logo" viewBox="0 0 28 28" aria-hidden="true"><path d="M1 15h5l3-10 5 19 4-15 3 6h6" stroke="currentColor" fill="none" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/></svg><b>ECE 3101</b><span class="slash">/</span><span>Signals &amp; Systems</span><span class="slash">/</span><span>Module 01</span></div>
+<div class="actions"><button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 10a8.6 8.6 0 1 1 1 6M3.5 4v6h6"/></svg>Reset</button><button id="expand" aria-label="Enter full screen" title="Enter full screen"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button></div>
+</div></header>
+<main class="wrap">
+<div class="heading"><h1>Time-domain signal transformations</h1>
+<div class="preset"><label for="preset">Signal preset</label><div class="selectBox">
+<svg viewBox="0 0 24 24" id="shape" class="icon"><path id="shapePath"/></svg>
+<select id="preset" aria-label="Signal preset"><option>Asymmetric Ramp Pulse [0, 4]</option><option>Rectangular Gate [0, 2]</option><option>Decaying Exponential e^(−0.5t) u(t)</option><option>Damped Sine Window</option></select>
+<svg class="icon chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+</div></div></div>
+<section class="card primary">
+<div class="chart">
+<div class="row"><div class="titlegroup"><h2>Time domain</h2><div class="math" id="equation"></div></div>
+<label class="toggle"><input id="formula" type="checkbox" aria-label="Show endpoint formula a·t − b = t_orig"><span class="switch"></span>Endpoint formula</label></div>
+<div class="legend" aria-label="Toggle plotted signals">
+<button aria-pressed="true" title="Toggle original signal"><b class="orig"></b><span class="word">Original</span><span class="math"><i>x</i>(<i>t</i>)</span></button>
+<button aria-pressed="true" title="Toggle intermediate shift"><b class="shift"></b><span class="word">Shifted</span><span class="math"><i>x</i>(<i>t</i> − <i>b</i>)</span></button>
+<button aria-pressed="true" title="Toggle transformed signal"><b></b><span class="word">Transformed</span><span class="math"><i>y</i>(<i>t</i>)</span></button>
+</div>
+<div class="frame"><svg class="plot" id="mainPlot" role="img" aria-label="Original, shifted and transformed signals versus time"></svg></div>
+<div class="foot"><span id="definition" class="math"></span><span id="support" class="math"></span></div>
+<div id="formulaPanel" hidden class="math"></div>
+<div id="stages" hidden class="row"><span id="stage" aria-live="polite"></span><button id="next">Next step</button></div>
+</div>
+<aside class="controls"><h2>Transformation controls</h2>
+<div class="group" data-id="A" data-label="Amplitude" data-limit="3"></div>
+<div class="group" data-id="a" data-label="Time scale" data-limit="3"></div>
+<div class="group" data-id="b" data-label="Time shift" data-limit="6"></div>
+<div class="play"><button id="animate" title="Shift → Scale → Reverse"></button><button id="finish" hidden>Finish</button></div>
+</aside>
+</section>
+<div class="lower">
+<section class="card components">
+<div class="row"><h2>Even / odd decomposition</h2>
+<div class="parts"><label><input type="checkbox" id="even" checked><span class="box"></span>Even <span class="math"><i>x</i><sub>e</sub>(<i>t</i>)</span></label><label><input type="checkbox" id="odd" checked><span class="box"></span>Odd <span class="math"><i>x</i><sub>o</sub>(<i>t</i>)</span></label></div></div>
+<div class="frame"><svg class="plot" id="partsPlot" role="img" aria-label="Even and odd components of the original signal"></svg></div>
+<div class="foot"><span class="math" id="evenEq"><i>x</i><sub>e</sub>(<i>t</i>) = [<i>x</i>(<i>t</i>) + <i>x</i>(−<i>t</i>)] / 2</span><span class="math" id="oddEq"><i>x</i><sub>o</sub>(<i>t</i>) = [<i>x</i>(<i>t</i>) − <i>x</i>(−<i>t</i>)] / 2</span></div>
+</section>
+<section class="card energy">
+<div class="energyTitle"><h2>Signal energy</h2><div class="factor"><span class="math"><i>E</i><sub>y</sub> = <i>A</i>² / |<i>a</i>| · <i>E</i><sub>x</sub></span><span id="factor"></span></div></div>
+<div class="meter"><span class="math"><i>E</i><sub>x</sub></span><div class="track"><span id="baseBar"></span></div><strong id="Ex"></strong></div>
+<div class="meter result"><span class="math"><i>E</i><sub>y</sub></span><div class="track"><span id="resultBar"></span></div><strong id="Ey"></strong></div>
+<div class="split"><div class="meter"><span class="math"><span class="teal"><i>E</i><sub>xe</sub></span> + <span class="violet"><i>E</i><sub>xo</sub></span></span><div class="track"><span style="background:var(--teal)"></span><span style="background:var(--purple)"></span></div><strong id="sum"></strong></div>
+<div class="detail"><span class="teal"><span class="math"><i>E</i><sub>xe</sub></span><b id="Ee"></b></span><span class="violet"><span class="math"><i>E</i><sub>xo</sub></span><b id="Eo"></b></span></div></div>
+</section></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), pi=Math.PI;
+const presets=[
+ {end:4,peak:2,neg:0,energy:16/3,value:t=>t/2,definition:'<i>t</i>/2, &nbsp;0 ≤ <i>t</i> ≤ 4',icon:'M1 19h3L19 5v14h4'},
+ {end:2,peak:1,neg:0,energy:2,value:()=>1,definition:'1, &nbsp;0 ≤ <i>t</i> ≤ 2',icon:'M1 19h4V5h14v14h4'},
+ {end:Infinity,peak:1,neg:0,energy:1,value:t=>Math.exp(-t/2),definition:'e<sup>−0.5<i>t</i></sup> <i>u</i>(<i>t</i>)',icon:'M1 19h4V4Q7 18 23 19'},
+ // Integrate 4 exp(-0.8t) sin²(πt) over three full cycles.
+ {end:6,peak:1.70,neg:1.14,energy:2*(1-Math.exp(-4.8))*(1/.8-.8/(.64+4*pi*pi)),value:t=>2*Math.exp(-.4*t)*Math.sin(pi*t),definition:'2e<sup>−0.4<i>t</i></sup> sin(π<i>t</i>), &nbsp;0 ≤ <i>t</i> ≤ 6',icon:'M1 13Q4 -4 7 13T13 13T19 13T23 13'}
+];
+const defaults={A:1,a:-2,b:2},params={...defaults},legend=[...document.querySelectorAll('.legend button')];
+const fmt=(x,n=3)=>!Number.isFinite(x)?(x<0?'−∞':'∞'):String(+x.toFixed(n)).replace('-','−');
+const coeff=x=>x===1?'':x===-1?'−':fmt(x);
+let preset=presets[0],groups=[],animation=null,raf=0;
+function equation({A,a,b}){
+ return '<i>y</i>(<i>t</i>) = '+(Math.abs(A)<.0005?'0':coeff(A)+'<i>x</i>('+coeff(a)+'<i>t</i>'+(b===0?'':(b>0?' − ':' + ')+fmt(Math.abs(b)))+')')
+}
+for(const group of document.querySelectorAll('.group')){
+ const {id,label,limit}=group.dataset,values=[];
+ for(let k=-2*limit;k<=2*limit;k++)if(id!=='a'||k)values.push(k/2);
+ group.innerHTML='<div class="field"><label for="slider-'+id+'">'+label+' <i>'+id+'</i></label><div class="steps"><button aria-label="Decrease '+label.toLowerCase()+'">−</button><output for="slider-'+id+'"></output><button aria-label="Increase '+label.toLowerCase()+'">+</button></div></div><div class="slider"><span>−'+limit+'</span><input id="slider-'+id+'" type="range" min="0" max="'+(values.length-1)+'" step="1"><span>+'+limit+'</span></div>';
+ const slider=group.querySelector('input'),output=group.querySelector('output'),[dec,inc]=group.querySelectorAll('button');
+ function sync(){
+  const j=values.indexOf(params[id]);
+  slider.value=j;slider.style.setProperty('--p',100*j/(values.length-1)+'%');
+  slider.setAttribute('aria-valuetext',fmt(values[j]));output.value=fmt(values[j]);dec.disabled=!j;inc.disabled=j===values.length-1;
+ }
+ function set(j){stop();params[id]=values[j];sync();render()}
+ slider.oninput=()=>set(+slider.value);
+ dec.onclick=()=>set(+slider.value-1);inc.onclick=()=>set(+slider.value+1);
+ groups.push(sync);sync();
+}
+const blue='#205fe5',gray='#79869b',amber='#efae39',teal='#008878',purple='#8450d2';
+function nice(v){
+ const scale=10**Math.floor(Math.log10(v));
+ return [1,2,2.5,5,10].find(x=>x*scale>=v-1e-9)*scale;
+}
+function interval(a,b){const v=[b/a,(preset.end+b)/a];return a>0?v:v.reverse()}
+function domain(p,lock){
+ const d=preset.end===Infinity?10:preset.end;
+ const times=[0,d,p.b,d+p.b,p.b/p.a,(d+p.b)/p.a];
+ if(lock){times.push(params.b,params.b+d,params.b/Math.abs(params.a),(d+params.b)/Math.abs(params.a),params.b/params.a,(d+params.b)/params.a)}
+ const lo=Math.min(...times),hi=Math.max(...times),pad=Math.max(.55,(hi-lo)*.09);
+ const A=lock?params.A:p.A;
+ return [lo-pad,hi+pad,Math.min(-preset.neg,-A*preset.neg,A*preset.peak),Math.max(preset.peak,A*preset.peak,-A*preset.neg)]
+}
+function plot(svg,p,parts=false){
+ const w=svg.clientWidth,h=svg.clientHeight;
+ if(!w||!h)return;
+ const compact=w<500,L=compact?32:40,R=w-20,T=parts?9:39,B=h-24;
+ const end=preset.end,d=isFinite(end)?end:10;
+ const [left,right,low,high]=parts?[-1.16*d,1.16*d,-Math.max(preset.peak/2,preset.value(0)),Math.max(preset.peak/2,preset.value(0))]:domain(p,!!animation);
+ const reach=high-low,top=high+.10*reach,bottom=low-.10*reach;
+ const X=t=>L+(R-L)*(t-left)/(right-left),Y=v=>T+(B-T)*(top-v)/(top-bottom);
+ const origin=Y(0),zero=X(0),pr=x=>Math.round(x*100)/100;
+ const xstep=nice((right-left)/Math.max(3,(R-L)/(compact?46:56))),ystep=nice(reach/Math.max(2,(B-T)/36));
+ const text=(x,y,str,style='',align='middle')=>'<text x="'+pr(x)+'" y="'+pr(y)+'" text-anchor="'+align+'" '+style+'>'+str+'</text>';
+ const line=(x1,y1,x2,y2,color,sw=1,extra='')=>'<path d="M'+pr(x1)+' '+pr(y1)+'L'+pr(x2)+' '+pr(y2)+'" stroke="'+color+'" stroke-width="'+sw+'" fill="none" '+extra+'/>';
+ const point=(x,y,color,r=4,closed=true)=>'<circle cx="'+pr(x)+'" cy="'+pr(y)+'" r="'+r+'" stroke="'+(closed?'white':color)+'" stroke-width="1.7" fill="'+(closed?color:'white')+'"/>';
+ let drawing='<g font-size="'+(compact?11:12)+'" fill="#62738a">';
+ const grid='#e4eaf3',axis='#93a2b8';
+ for(let j=Math.ceil(left/xstep);j*xstep<=right+1e-7;j++){
+  const x=X(j*xstep);drawing+=line(x,T,x,B,grid)+text(x,B+17,fmt(j*xstep));
+ }
+ for(let j=Math.ceil(bottom/ystep);j*ystep<=top+1e-7;j++){
+  const y=Y(j*ystep);drawing+=line(L,y,R,y,grid)+text(L-8,y+4,fmt(j*ystep),'','end');
+ }
+ drawing+=line(L,origin,R+4,origin,axis,1.25)+line(zero,T,zero,B,axis,1.25);
+ drawing+=text(R+13,origin+5,'t','font-family="Cambria,serif" font-size="17" font-style="italic" fill="#334861"');
+ drawing+='</g>';
+ // Draw the continuous part at the exact mapped endpoints, even between grid ticks.
+ function curve(a,b,A,color,width,dash='',area=false,alpha=1){
+  const start=b/a,stop=isFinite(end)?(end+b)/a:(a>0?right:left);
+  const px=X(start),qx=X(stop),py=Y(A*preset.value(0)),qy=Y(A*preset.value(isFinite(end)?end:a*stop-b));
+  const count=preset===presets[0]||preset===presets[1]?1:Math.max(240,Math.ceil(Math.abs(qx-px)*1.5));
+  let path='M'+pr(px)+' '+pr(py);
+  for(let j=1;j<=count;j++){
+   const t=start+(stop-start)*j/count;
+   path+='L'+pr(X(t))+' '+pr(Y(A*preset.value(Math.max(0,a*t-b))));
+  }
+  let str='<g opacity="'+alpha+'">';
+  if(area)str+='<path d="'+path+' L'+pr(qx)+' '+pr(origin)+' H'+pr(px)+'Z" fill="'+color+'" opacity=".085"/>';
+  const style='stroke-dasharray="'+(dash||'none')+'" stroke-linecap="round"';
+  if(!parts&&Math.abs(py-origin)>.01)str+=line(px,origin,px,py,color,width,style);
+  if(isFinite(end)&&Math.abs(qy-origin)>.01)str+=line(qx,origin,qx,qy,color,width,style);
+  str+='<path d="'+path+'" stroke="'+color+'" stroke-width="'+width+'" fill="none" stroke-linejoin="round" '+style+'/>';
+  if(!isFinite(end))str+='<path d="M'+pr(qx-Math.sign(a)*6)+' '+pr(qy-3)+'L'+pr(qx)+' '+pr(qy)+'l'+(-Math.sign(a)*6)+' 3" stroke="'+color+'" fill="none" stroke-width="1.7"/>';
+  return str+'</g>';
+ }
+ if(parts){
+  const even=$('even').checked,odd=$('odd').checked;
+  if(even){
+   drawing+=curve(-1,0,.5,teal,3.4,'',true)+curve(1,0,.5,teal,3.4,'',true);
+  }
+  if(odd){
+   drawing+=curve(-1,0,-.5,purple,2.6,'7 5')+curve(1,0,.5,purple,2.6,'7 5');
+  }
+  if(preset.value(0)){
+   if(even)drawing+=point(zero,Y(1),teal,4);
+   if(even||odd)drawing+=point(zero,Y(.5),even?teal:purple,3.2,false);
+   if(odd)drawing+=point(zero,Y(-.5),purple,3.2,false)+point(zero,origin,purple);
+  }
+  if(!even&&!odd)drawing+=text((L+R)/2,(T+B)/2-12,'Select Even or Odd to display a component.','font-size="13" fill="#51647d"');
+ }else{
+  const [orig,shift,final]=legend.map(el=>el.getAttribute('aria-pressed')==='true');
+  const {A,a,b}=p;
+  if(shift)drawing+=curve(1,b,1,amber,3.1);
+  if(orig)drawing+=curve(1,0,1,gray,2.45,'7 6');
+  if(final){
+   if(p.ghost) drawing+=curve(-a,b,A,blue,3,'5 5',false,p.ghost);
+   drawing+=curve(a,b,A,blue,3.5,'',true,p.ghost?1-p.ghost:1);
+   if(A===0){drawing+=line(L,origin,R,origin,blue,3)}
+   else{
+    const ends=interval(a,b).map((t,j)=>{
+     const isStart=(a>0)===(j===0);
+     const label=fmt(t,3),width=(compact?51:59)+label.length*(compact?6.5:7.4);
+     const x=isFinite(t)?X(t):(t>0?R:L),y=isFinite(t)?Y(A*preset.value(isStart?0:end)):origin;
+     return {x,y,label,width,pos:Math.min(w-width/2-2,Math.max(2+width/2,x)),finite:isFinite(t)};
+    });
+    const [first,last]=ends,dist=(first.width+last.width)/2+6;
+    if(last.pos-first.pos<dist){
+     first.pos=Math.min(w-last.width/2-dist-2,Math.max(first.width/2+2,(first.pos+last.pos-dist)/2));last.pos=first.pos+dist;
+    }
+    ends.forEach(({x,y,label,width,pos,finite},j)=>{
+     drawing+=line(pos,28,x,Math.max(T,y-5),'#7ba8f8',1.25,'stroke-dasharray="4 4"');
+     if(finite)drawing+=point(x,y,blue,5);
+     drawing+='<rect x="'+pr(pos-width/2)+'" y="2" width="'+width+'" height="26" rx="6" fill="#edf4ff" stroke="#cbdefe"/>';
+     drawing+=text(pos,19,'<tspan font-style="italic" font-family="serif" font-size="15">t</tspan><tspan dy="3" font-size="10">'+(j?'max':'min')+'</tspan><tspan dy="-3"> = '+label+'</tspan>','font-size="'+(compact?12:13)+'" font-weight="550" fill="#1555ce"');
+    });
+   }
+  }
+ }
+ svg.innerHTML=drawing;
+}
+function render(){
+ const p=animation?animation.current:params,{A,a,b}=p;
+ $('equation').innerHTML=equation(p);
+ $('shapePath').setAttribute('d',preset.icon);
+ $('definition').innerHTML='<i>x</i>(<i>t</i>) = '+preset.definition+(isFinite(preset.end)?' &nbsp;·&nbsp; zero elsewhere':' &nbsp;·&nbsp; <i>u</i>(0) = 1');
+ const [lo,hi]=interval(a,b),digits=3;
+ const intervalText=(lo===-Infinity?'(':'[')+fmt(lo,digits)+', '+fmt(hi,digits)+(hi===Infinity?')':']');
+ $('support').innerHTML=A===0?'<i>y</i>(<i>t</i>) = 0 &nbsp;·&nbsp; empty support':'<i>y</i>(<i>t</i>) &nbsp;·&nbsp; '+intervalText;
+ $('mainPlot').setAttribute('aria-label',$('equation').textContent+(A===0?'':', support '+intervalText));
+ $('formulaPanel').hidden=!$('formula').checked;
+ if($('formula').checked){
+  let s='<span><i>a</i>·<i>t</i> − <i>b</i> = <i>t</i><sub>orig</sub> &nbsp;⇒&nbsp; <i>t</i> = (<i>t</i><sub>orig</sub> + <i>b</i>) / <i>a</i></span>';
+  for(let u of [0,preset.end]){
+   const t=(u+b)/a;
+   s+='<span>'+fmt(u)+' ↦ '+(isFinite(u)?'('+fmt(u)+(b<0?' − ':' + ')+fmt(Math.abs(b))+') / '+fmt(a)+(isFinite(t)&&Math.abs(+t.toFixed(3)-t)>1e-7?' ≈ ':' = '):'')+fmt(t)+'</span>';
+  }
+  if(a<0)s+='<b>Negative a swaps the endpoints.</b>';
+  if(!A)s+='<b>With A = 0 the mapped interval has no nonzero output.</b>';
+  $('formulaPanel').innerHTML=s;
+ }
+ const Ex=preset.energy,k=A*A/Math.abs(a),Ey=Ex*k;
+ for(const [id,v] of Object.entries({Ex,Ey,Ee:Ex/2,Eo:Ex/2,sum:Ex}))$(id).textContent=v.toFixed(4);
+ $('factor').textContent=fmt(k)+'×';
+ $('baseBar').style.width=100/Math.max(k,1)+'%';$('resultBar').style.width=100*k/Math.max(k,1)+'%';
+ plot($('mainPlot'),p);
+ if(!animation)plot($('partsPlot'),p,true);
+}
+const duration=2400;
+function updateButtons(){
+ const active=!!animation,paused=active&&animation.paused;
+ $('stages').hidden=$('finish').hidden=!active;
+ $('animate').innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="'+(active&&!paused?'M5 4h5v16H5zM14 4h5v16h-5z':'M6 3l15 9-15 9z')+'"/></svg>'+(active?(paused?'Resume':'Pause'):'Animate step by step');
+}
+function stop(){cancelAnimationFrame(raf);animation=null;updateButtons()}
+function frame(now){
+ if(!animation)return;
+ const state=animation;
+ if(!state.paused)state.time+=now-state.last;
+ state.last=now;
+ const j=Math.floor(state.time/duration);
+ if(j>=3){stop();render();return}
+ const elapsed=state.time-j*duration;
+ const r=matchMedia('(prefers-reduced-motion: reduce)').matches?1:Math.min(1,elapsed/1350);
+ const progress=r*r*(3-2*r);
+ const {A,a,b}=params;
+ const round=v=>+v.toFixed(3);
+ // Scaling uses |a|. Reflection switches directly to the opposite sign without a=0.
+ if(j===0)state.current={A:1,a:1,b:round(b*progress)};
+ if(j===1)state.current={A:round(1+(A-1)*progress),a:round(1+(Math.abs(a)-1)*progress),b};
+ if(j===2)state.current={A,a,b,ghost:a<0?.64*(1-progress):0};
+ const messages=['Shift by '+fmt(b)+' in time','Scale time by |a| = '+fmt(Math.abs(a))+' and amplitude by '+fmt(A),a<0?'Reverse about t = 0':'No reversal needed for positive a'];
+ $('stage').textContent=(j+1)+' / 3 · '+messages[j];
+ $('next').textContent=j===2?'Done':'Next step';
+ render();
+ if(!state.paused)raf=requestAnimationFrame(frame);
+}
+$('animate').onclick=()=>{
+ if(animation){animation.paused=!animation.paused;cancelAnimationFrame(raf);animation.last=performance.now()}
+ else{
+  legend[2].setAttribute('aria-pressed','true');
+  animation={time:0,last:performance.now(),paused:false};
+ }
+ updateButtons();frame(performance.now());
+};
+$('finish').onclick=()=>{stop();render()};
+$('next').onclick=()=>{
+ cancelAnimationFrame(raf);
+ animation.time=(Math.floor(animation.time/duration)+1)*duration+(animation.paused?1350:0);
+ animation.last=performance.now();frame(animation.last);
+};
+$('preset').onchange=()=>{stop();preset=presets[$('preset').selectedIndex];render()};
+for(const el of legend)el.onclick=()=>{el.setAttribute('aria-pressed',el.getAttribute('aria-pressed')!=='true');render()};
+$('formula').onchange=render;
+$('even').onchange=$('odd').onchange=()=>plot($('partsPlot'),params,true);
+$('reset').onclick=()=>{
+ stop();Object.assign(params,defaults);groups.forEach(fn=>fn());preset=presets[0];$('preset').selectedIndex=0;
+ legend.forEach(el=>el.setAttribute('aria-pressed','true'));
+ $('formula').checked=false;$('even').checked=$('odd').checked=true;render();
+};
+const full=$('expand');
+if(!document.fullscreenEnabled&&!document.webkitFullscreenEnabled)full.hidden=true;
+full.onclick=async()=>{
+ try{
+  if(document.fullscreenElement||document.webkitFullscreenElement)await (document.exitFullscreen||document.webkitExitFullscreen).call(document);
+  else await (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen).call(document.documentElement);
+ }catch{full.hidden=true}
+};
+document.onfullscreenchange=document.onwebkitfullscreenchange=()=>{
+ full.title=document.fullscreenElement||document.webkitFullscreenElement?'Exit full screen':'Enter full screen';full.setAttribute('aria-label',full.title);
+};
+const observer=new ResizeObserver(()=>{render();if(animation)plot($('partsPlot'),params,true)});
+observer.observe($('mainPlot').parentElement);observer.observe($('partsPlot').parentElement);
+updateButtons();render();
+</script>
+</body>
+</html>
