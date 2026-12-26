@@ -1,0 +1,148 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>ECE 3101 · Magnetic levitation</title>
+<style>
+*{box-sizing:border-box}body{margin:auto;max-width:1160px;background:#eff3f7;color:#152f48;font:16px/1.5 system-ui;padding:3vw}header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap}small,strong{letter-spacing:1.4px;font-size:12px;font-weight:750;color:#08756e}h1{font-size:clamp(26px,4vw,40px);margin:3px 0;letter-spacing:-1px}button,select{cursor:pointer;font:inherit;padding:7px 13px;background:white;border:1px solid #bdccd7;border-radius:9px;color:inherit}button:hover,button.active,#run{color:white;background:#106963}nav{justify-content:flex-start;margin:16px 0}main{display:grid;grid-template-columns:38% 1fr;gap:16px}section,details{background:white;border-radius:16px;padding:17px;margin-bottom:14px}section.dark{background:#102940;color:white}canvas{width:100%;display:block}b{font-variant-numeric:tabular-nums}input{width:100%;accent-color:#08756e}summary{cursor:pointer;font-weight:bold}#state{border-radius:25px;background:#fff;padding:9px 17px;font-weight:650}.dark small{color:#68e6ce}p{margin:8px 0}#note{min-height:48px}label{display:block;margin:8px 0}#read{font-size:14px} @media(max-width:710px){main{display:block}body{font-size:14px}.dark canvas{max-height:320px;object-fit:contain}}
+</style>
+<style>
+[hidden]{display:none!important}#labnav{margin:0 0 20px}#compare{background:#102940;border-radius:16px}#trial{font-variant-numeric:tabular-nums}#trial button{font-weight:600}#trial .active{background:#106963}#outcome{border-left:4px solid #0c8479}#trial section{padding:12px 18px}#trial select{max-width:100%}@media(max-width:600px){#trial button,nav button{font-size:13px;padding:7px}#compare{width:680px}.scroll{overflow:auto}}
+</style>
+<nav id=labnav><button class=active id=classbtn>01　Predict & compare</button><button id=expbtn>02　Explore poles</button></nav>
+<div id=trial>
+<header><div><strong>UCONN　 /　 ECE 3101　 •　 LAB 4　 /　 CLASSROOM DEMO</strong>
+<h1>Same poles. Will all three recover?</h1></div><b id=timeval>0 ms</b></header>
+<p>Local poles −1 and −2　 ·　 kₚ = 3　 ·　 kᵥ = 3　 ·　 x(t) = 0　 ·　 Bias gap 10 mm</p>
+<nav><button id=smallbtn class=active>Small release　−0.25 mm</button><button id=bigbtn>Large release　−4 mm</button>
+<button id=playbtn class=active>▶ Release</button><button id=again>Reset</button>
+<select aria-label="Playback speed" id=rate><option value=".025">1/40 speed</option><option value=".1" selected>1/10 speed</option><option value="1">Real time</option></select></nav>
+<div class=scroll><canvas id=compare width=1920 height=752 aria-label="Three synchronized electromagnets with position histories"></canvas></div>
+<section id=outcome aria-live=polite></section>
+<details><summary>Teaching notes · reveal after the vote</summary>
+<p>Ask for a show of hands before each release. Which ball moves upward first? Does the local pole plot change when you move the starting point?</p>
+<p>At rest the current ratio needed to balance gravity equals the gap divided by 10 mm. At 14 mm the ball needs 1.40 times the bias current. The limited coil can supply only 1.25. As the ball falls, the required current rises further.</p>
+<p>All three share a local linearization. In normalized time τ = t √(2g/0.010), u = −3y − 3y′ and i = 1 + u/10. The linear acceleration is y″ = y + u. The nonlinear acceleration is y″ = 5[(i/(1 − y/10))² − 1]. Only the third model clips i to [0, 1.25]. Positive y is upward in mm. Each trial starts at rest. The simulation stops each ball at ±7 mm or 500 ms. This is a numerical travel limit, not a collision.</p>
+<p>Use Explore poles for independent gain experiments with the original linear model and its narrower ±1.5 mm display. Use the MATLAB Live Script for measured results and submission.</p></details></div>
+<div id=explorer hidden>
+<header><div><strong>UCONN　 /　 ECE 3101　 •　 LAB 4</strong><h1>Can you hold the ball still?</h1></div><div id=state></div></header>
+<nav id=presets></nav>
+<main><div><section class=dark><div class=row><small>MAGNETIC LEVITATION</small><b id=clock></b></div><canvas id=rig width=760 height=680></canvas><div id=read class=row></div></section>
+<section><div class=row><button id=run>▶ Run</button><button id=reset>Reset</button><button id=kick>Push ↓</button><select id=speed aria-label="Time scale"><option value=".025">1/40 speed</option><option value=".1">1/10 speed</option><option value="1">Real time</option></select></div><label><input style="width:auto" type=checkbox id=zero> Start at equilibrium for step comparison</label><p id=note></p></section></div>
+<div><section><div class=row><b>Position gain　kₚ</b><b id=pv></b></div><input id=kp aria-label="Position gain" type=range min=0 max=10 step=.1 value=3>
+<div class=row><b>Velocity gain　kᵥ</b><b id=vv></b></div><input id=kv aria-label="Velocity gain" type=range min=0 max=7 step=.1 value=3>
+<div class=row><b>Target shift x(t)　mm</b><b id=xv></b></div><input id=ref aria-label="Target shift" type=range min=-.6 max=.6 step=.1 value=.4>
+<small>NORMALIZED POLES　 /　 pᵢ = λᵢ</small><div class=row><canvas style="width:47%" id=poles width=480 height=300></canvas><div style="flex:1"><b id=roots></b><p id=match></p></div></div></section>
+<section><div class=row><b>Vertical position · mm</b><span style="color:#067a73">━ y(t)　<span style="color:#a15115">┄ x(t)</span></span></div><canvas width=980 height=364 id=plot></canvas><small>OBSERVE</small><p id=hint></p></section></div></main>
+<details open><summary>How does this connect to Lab 4?</summary>
+<p>At a 10 mm gap, bias current balances gravity. Positive y points upward. For an ideal force proportional to current squared divided by gap squared, a smaller gap increases attraction. Linearizing gives y″ = y + u, where primes denote derivatives in normalized time τ = t √(2g/0.010 m). Here u is the gap times the fractional current change, in mm.</p>
+<p>Use position and velocity feedback with reference feedforward, u = (kₚ − 1)x − kₚ y − kᵥ y′. Then Y/X = (kₚ − 1)/(s² + kᵥ s + kₚ − 1), with s conjugate to τ. The reference term gives unit static gain when stable. At kₚ = 1 the command drops out. Try a push to reveal internal motion.</p>
+<p>The Lab 4 PI loop has denominator s² + (K₁ − 1)s + K₂. Match coefficients with K₁ = kᵥ + 1 and K₂ = kₚ − 1. For (4, 2) both models have poles −1 and −2, but the PI numerator is 4s + 2. Compare the overshoot. The displayed poles describe internal modes even if the command path cancels.</p>
+<p>For a step comparison, start at equilibrium. By default the simulation starts 0.25 mm below equilibrium. The dashed target steps at t = 0. Reset after each parameter change. Push adds downward velocity. Motion is magnified and stops at ±1.5 mm, the chosen local model limit. This model omits coil dynamics, saturation and sensor noise.</p></details>
+<script>
+const el=id=>document.getElementById(id),ctx=id=>{let c=el(id).getContext('2d');c.scale(2,2);return c},a=ctx('rig'),b=ctx('plot'),c=ctx('poles'),w=Math.sqrt(1962),green='#08756e',red='#b34224';
+let P,V,X,y,v,t,hist,playing=false,end=false,pausedAt=performance.now(),selected=0;
+const presets=[['Stable capture',3,3,'Compare this trace with the PI benchmark (4, 2). Why do identical poles allow different step shapes?'],['Ringing',5,.55,'Count the peaks. Increase velocity gain while keeping position gain fixed.'],['No damping',5,0,'Does the ball ever settle? Compare successive peak heights.'],['Too little stiffness',.5,2,'Does extra damping remove the positive pole?'],['Bias only',0,0,'The bias balances gravity at one gap. Watch what happens after a small displacement.']];
+function line(g,x,y,u,v,col,l=1){g.strokeStyle=col;g.lineWidth=l;g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.stroke()}
+function txt(g,s,x,y,col='#426078',size=12){g.font=size+'px system-ui';g.fillStyle=col;g.fillText(s,x,y)}
+function rect(x,y,W,H,color,r=5){a.fillStyle=color;a.beginPath();a.roundRect(x,y,W,H,r);a.fill()}
+function grad(x,W,colors){let g=a.createLinearGradient(x,0,x+W,0);colors.forEach((s,i)=>g.addColorStop(i/(colors.length-1),s));return g}
+function draw(){
+let Y=213-65*y,U=(P-1)*X-P*y-V*v;
+a.clearRect(0,0,380,340);
+for(let i=-3;i<=3;i++){let z=213-32.5*i;line(a,306,z,317,z,'#a0b6c7');txt(a,(i/2).toFixed(1),322,z+4,'#c9dae7')}
+rect(116,4,128,20,'#859bad');rect(145,17,70,71,grad(145,70,['#516377','#d2e2ed','#576879']));
+for(let i=0;i<8;i++)rect(122,21+i*7,116,6,grad(122,116,['#8e3821','#ffbb69','#cf5f2c','#863829']),3)
+rect(129,78,102,10,'#96aabb');txt(a,'Electromagnet',7,49,'#f5cc9b',13);
+a.setLineDash([5,5]);line(a,10,213,300,213,'#7990a3');line(a,10,213-X*65,300,213-X*65,'#ffc178',2);a.setLineDash([]);txt(a,'Target',10,207-X*65,'#ffc178');
+let metal=a.createRadialGradient(172,Y-10,1,180,Y,23);['#fff','#bcd3e6','#627d97','#263c51'].forEach((s,i)=>metal.addColorStop(i/3,s));a.fillStyle=metal;a.beginPath();a.arc(180,Y,22,0,7);a.fill();
+line(a,210,Y,301,Y,'#5cdecc',2);txt(a,'y(t)',259,Y-6,'#5cdecc');
+el('read').innerHTML='<b>Gap '+(10-y).toFixed(2)+' mm</b><span>Current '+(100+10*U).toFixed(1)+'% of bias</span>';el('clock').textContent=(1000*t/w).toFixed(0)+' ms';
+b.clearRect(0,0,490,182);let py=z=>79-44*z;
+for(let i=-3;i<=3;i++){let z=py(i/2);line(b,39,z,477,z,'#dae3ea');txt(b,(i/2).toFixed(1),5,z+4)}
+for(let i=0;i<=5;i++)txt(b,i*100,35+i*86,164);txt(b,'t (ms)',236,181);
+b.setLineDash([6,4]);line(b,39,py(X),477,py(X),'#ba611b',2);b.setLineDash([]);
+b.beginPath();hist.forEach(([u,z])=>b.lineTo(39+876*u/w,py(z)));b.strokeStyle=green;b.lineWidth=2.5;b.stroke();b.fillStyle=green;b.beginPath();b.arc(39+876*t/w,py(y),4,0,7);b.fill()
+}
+function pause(){playing=false;el('run').textContent='▶ Run'}
+function start(){if(end)reset();playing=true;pausedAt=performance.now();el('run').textContent='Ⅱ Pause'}
+function reset(){
+pause();end=false;t=0;y=el("zero").checked?0:-.25;v=0;hist=[[0,y]];P=+el('kp').value;V=+el('kv').value;X=+el('ref').value;if(P===0&&V===0)X=0;
+for(let [id,z] of [['pv',P],['vv',V],['xv',X]])el(id).textContent=z.toFixed(1);
+el('ref').disabled=P===0&&V===0;if(el("ref").disabled)el("ref").value=0;
+let d=V*V-4*(P-1),m=-V/2,r=Math.sqrt(Math.abs(d))/2,rs=d>=0?[[m+r,0],[m-r,0]]:[[m,r],[m,-r]];
+el('roots').textContent=d>=0?rs.map(z=>z[0].toFixed(2)).join(', '):m.toFixed(2)+' ± j'+r.toFixed(2);
+el('match').textContent='PI coefficients: K₁ = '+(V+1).toFixed(1)+', K₂ = '+(P-1).toFixed(1);
+let stable=P>1&&V>0;el('state').textContent=stable?'Stable':P<1||P===1&&V===0?'Unstable':'Stability boundary';el('state').style.color=stable?green:red;
+c.clearRect(0,0,240,150);c.fillStyle='#e6f5f1';c.fillRect(0,0,180,137);c.fillStyle='#fdece8';c.fillRect(180,0,60,137);line(c,180,0,180,137,'#708095');line(c,0,68,240,68,'#708095');txt(c,'Im',186,14);txt(c,'Re',219,83);
+for(let i=-7;i<=2;i++)txt(c,i,176+i*23,149);
+for(let [x,z] of rs){let l=180+x*23,j=68-z*20;for(let k of [-1,1])line(c,l-5,j-k*5,l+5,j+k*5,x>=0?red:green,3)}
+el('note').textContent='Release from y(0) = '+y.toFixed(2)+' mm. Press Run or apply a downward push.';
+el('hint').textContent=selected<0?'Predict the motion from the rightmost pole, then press Run.':presets[selected][3];
+[...el('presets').children].forEach((q,i)=>q.classList.toggle('active',i===selected));draw()}
+presets.forEach(([s,p,k],i)=>{let q=document.createElement('button');q.textContent=s;q.onclick=()=>{selected=i;el('kp').value=p;el('kv').value=k;el('ref').value=.4;reset();start()};el('presets').append(q)});
+el("zero").onchange=reset;for(let id of ['kp','kv','ref'])el(id).oninput=()=>{selected=-1;reset()};
+el('run').onclick=()=>playing?pause():start();el('reset').onclick=reset;el('kick').onclick=()=>{if(end)reset();v-=.65;start()};
+function frame(now){if(playing){let goal=Math.min(w*.5,t+Math.min(.08,(now-pausedAt)/1000)*w*+el('speed').value);pausedAt=now;
+while(t<goal){let dt=Math.min(.002,goal-t),acc=(z,u)=>(P-1)*(X-z)-V*u;
+let mid=v+dt*acc(y,v)/2;v+=dt*acc(y+dt*v/2,mid);y+=dt*mid;t+=dt;
+if(Math.abs(y)>=1.5||t>=w*.5){end=true;pause();el('note').textContent=Math.abs(y)>=1.5?'Model limit reached. The ball has left the local operating range.':'500 ms complete. Change a gain or replay.';break}}
+hist.push([t,y]);draw()}requestAnimationFrame(frame)}
+reset();requestAnimationFrame(frame)
+</script></div>
+<script>
+;(()=>{
+const $=id=>document.getElementById(id),g=$('compare').getContext('2d'),omega=Math.sqrt(1962);
+g.scale(2,2);
+let initY=-.25,ms=0,on=false,prev=0,balls;
+function current(y,v,j){const i=1-.3*(y+v);return j===2?Math.max(0,Math.min(1.25,i)):i}
+function advance(q,j,dt){
+let h=dt*omega/1000;
+function acc(y,v){return j===0?-2*y-3*v:5*((current(y,v,j)/(1-y/10))**2-1)}
+let {y,v}=q,mid=v+h*acc(y,v)/2;
+q.v+=h*acc(y+h*v/2,mid);q.y+=h*mid;
+if(Math.abs(q.y)>=7){q.hit=q.t+dt*(Math.sign(q.y)*7-y)/(q.y-y);q.y=Math.sign(q.y)*7;q.t=q.hit}else q.t+=dt;
+}
+function paint(){
+g.clearRect(0,0,960,376);g.textAlign='center';
+function say(x,y,s,col='#edf5ff',sz=16){g.fillStyle=col;g.font='600 '+sz+'px system-ui';g.fillText(s,x,y)}
+balls.forEach((q,j)=>{
+let x=160+320*j,color=['#84c9ff','#69e2ca','#ffbd76'][j],scale=initY===-4?13:254,Y=125-scale*q.y;
+if(j)line(g,x-160,16,x-160,360,'#345068');
+say(x,29,['Linear','Nonlinear','Nonlinear + current limit'][j],color,19);
+const metal=g.createLinearGradient(x-52,0,x+52,0);
+['#4f677e','#dce9f2','#6c8496'].forEach((c,i)=>metal.addColorStop(i/2,c));g.fillStyle=metal;g.fillRect(x-47,46,94,44);
+let coil=g.createLinearGradient(x-58,0,x+58,0);['#9c4226','#ffcf82','#dc6633','#8f391d'].forEach((c,i)=>coil.addColorStop(i/3,c));g.fillStyle=coil;
+for(let n=0;n<5;n++)g.fillRect(x-58,49+n*7,116,6)
+g.setLineDash([5,5]);line(g,x-125,125,x+125,125,'#9eb6c9');g.setLineDash([]);
+say(x-112,117,'0 mm','#adc5da',12);
+let shine=g.createRadialGradient(x-6,Y-8,0,x,Y,18);
+['#fff','#c4d9ed','#657f96','#30435a'].forEach((c,i)=>shine.addColorStop(i/3,c));g.fillStyle=shine;g.beginPath();g.arc(x,Y,18,0,Math.PI*2);g.fill();
+say(x,260,'y(t)  '+q.y.toFixed(3)+' mm',color,18);
+say(x,284,q.hit?'Travel limit · stopped':'I / bias   '+current(q.y,q.v,j).toFixed(2),q.hit?'#ffb484':'#c4d7ec',15);
+line(g,x-130,302,x+130,302,'#637b8f');
+g.strokeStyle=color;g.lineWidth=2.5;g.beginPath();q.history.forEach(([u,z])=>g.lineTo(x-130+u*.52,302-z*(initY===-4?7:185)));g.stroke();
+say(x-121,368,'0','#b4c6da',12);say(x,368,'t (ms)','#b4c6da',12);say(x+119,368,'500','#b4c6da',12)
+});
+$('timeval').textContent=ms.toFixed(0)+' ms';
+}
+function resetTrial(){
+on=false;ms=0;balls=[0,1,2].map(()=>({y:initY,v:0,t:0,history:[[0,initY]]}));
+$('smallbtn').classList.toggle('active',initY===-.25);$('bigbtn').classList.toggle('active',initY===-4);
+$('playbtn').textContent='▶ Release';
+$('outcome').textContent='Vote first · At a '+(10-initY)+' mm gap, which models will bring the ball back? Motion is magnified. All three panels use the same scale within each trial.';paint()
+}
+function update(stop){
+balls.forEach((q,j)=>{while(!q.hit&&q.t<stop){advance(q,j,Math.min(.025,stop-q.t));if(q.hit||q.t-q.history.at(-1)[0]>=.45||q.t===stop)q.history.push([q.t,q.y])}});
+ms=stop;paint()
+}
+function animate(now){
+if(on){
+update(Math.min(500,ms+Math.min(80,now-prev)*Number($('rate').value)));prev=now;
+if(ms>=500){on=false;$('playbtn').textContent='▶ Replay';$('outcome').textContent=balls[2].hit?'Only the limited coil loses the ball. What changed at the larger gap? Open the teaching notes to check your explanation.':'All three recover. The ideal and limited nonlinear traces coincide. Try the larger displacement without changing the gains.'}
+}
+requestAnimationFrame(animate)}
+$('smallbtn').onclick=()=>{initY=-.25;resetTrial()};$('bigbtn').onclick=()=>{initY=-4;resetTrial()};$('again').onclick=resetTrial;
+$('playbtn').onclick=()=>{if(ms>=500)resetTrial();on=!on;prev=performance.now();$('playbtn').textContent=on?'Ⅱ Pause':'▶ Resume';$('outcome').textContent='Watch the initial direction and compare the current ratios. The dotted line marks equilibrium.'};
+function tab(ex){on=false;pause();if(ms>0&&ms<500)$('playbtn').textContent='▶ Resume';$('trial').hidden=ex;$('explorer').hidden=!ex;$('classbtn').classList.toggle('active',!ex);$('expbtn').classList.toggle('active',ex)}
+$('classbtn').onclick=()=>tab(false);$('expbtn').onclick=()=>tab(true);
+resetTrial();requestAnimationFrame(animate);
+})();
+</script></html>
+
