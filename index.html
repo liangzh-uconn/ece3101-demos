@@ -506,7 +506,7 @@
         Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
       </p>
       <div class="hero-stats">
-        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">7 Live Demos</span></span>
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">8 Live Demos</span></span>
         <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
         <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
       </div>
@@ -517,7 +517,7 @@
     <div class="toolbar">
       <div class="filter-group" role="tablist" aria-label="Filter demos by status">
         <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
-        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">7</span>)</button>
+        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">8</span>)</button>
         <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
       </div>
       <nav class="module-jump" aria-label="Jump to module">
@@ -526,7 +526,7 @@
         <a class="jump-link has-live" href="#module-2">M2</a>
         <a class="jump-link has-live" href="#module-3">M3</a>
         <a class="jump-link has-live" href="#module-4">M4</a>
-        <a class="jump-link" href="#module-5">M5</a>
+        <a class="jump-link has-live" href="#module-5">M5</a>
         <a class="jump-link has-live" href="#module-6">M6</a>
         <a class="jump-link" href="#module-7">M7</a>
       </nav>
@@ -747,8 +747,8 @@
       </div>
     </section>
 
-    <!-- MODULE 5 -->
-    <section class="module-section is-planned" id="module-5">
+    <!-- MODULE 5 (LIVE) -->
+    <section class="module-section" id="module-5">
       <div class="module-header">
         <div class="module-title-wrap">
           <span class="module-num">Module 5</span>
@@ -757,24 +757,26 @@
         <span class="module-weeks">Weeks 11&ndash;12 &bull; Lectures 18&ndash;20 &bull; Lab 4</span>
       </div>
       <div class="cards-grid">
-        <article class="card coming-soon" data-status="coming-soon">
+        <article class="card live" data-status="live">
           <div>
             <div class="card-top">
-              <span class="badge badge-soon">Planned</span>
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
               <span class="usage-tag">Lectures 19&ndash;20 &bull; Week 12 Discussion</span>
             </div>
-            <h3>s-Plane Pole-Zero &amp; Feedback Sandbox (v2)</h3>
+            <h3>Poles, Zeros &amp; Stability Lab (v2)</h3>
             <p>
-              Place poles p<sub>i</sub> = &lambda;<sub>i</sub> and zeros z<sub>i</sub> in the s-plane, link transfer functions H(s) to step/impulse responses, and sweep feedback gain K to observe closed-loop stability.
+              Drag s-plane poles p<sub>i</sub> = &lambda;<sub>i</sub> and zero z<sub>1</sub> to inspect step/impulse responses, then close the feedback loop with proportional (K) and PI (K + K<sub>2</sub>/s) control, live pole paths, and steady-state error e<sub>ss</sub>.
             </p>
             <div class="card-tags">
-              <span class="topic-pill">H(s) Poles &amp; Zeros</span>
-              <span class="topic-pill">Feedback Gain K</span>
-              <span class="topic-pill">Step Response</span>
+              <span class="topic-pill">H(s) &amp; Zero z<sub>1</sub></span>
+              <span class="topic-pill">Feedback K &amp; PI</span>
+              <span class="topic-pill">Pole Paths &amp; e<sub>ss</sub></span>
             </div>
           </div>
           <div class="card-actions">
-            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m5-roots-stability.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
           </div>
         </article>
       </div>
@@ -852,6 +854,7 @@
   <footer>
     <p><strong>UConn ECE 3101: Signals &amp; Systems</strong> &mdash; Department of Electrical and Computer Engineering</p>
     <p>Hosted on GitHub Pages for classroom projection &amp; student exploration. Course assignments and MATLAB Live Scripts (.mlx) are distributed via HuskyCT.</p>
+    <p>&copy; 2026 Liang Zhang, UConn ECE. All Rights Reserved.</p>
   </footer>
 
   <script>
