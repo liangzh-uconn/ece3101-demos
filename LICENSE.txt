@@ -1,0 +1,33 @@
+Copyright (c) 2026 Liang Zhang
+Department of Electrical and Computer Engineering, University of Connecticut
+All Rights Reserved.
+
+Notice of Copyright and Permitted Use
+-------------------------------------
+All source code, interactive web laboratories, text, graphics, and instructional
+materials in this repository are proprietary and protected by applicable copyright
+laws.
+
+1. Permitted Use (Students & Visitors)
+   Enrolled students of UConn ECE 3101 (Signals & Systems) and individual visitors
+   may access and interact with the hosted demonstrations at
+   https://liangzh-uconn.github.io/ece3101-demos/ solely for personal educational
+   study and classroom participation.
+
+2. Restricted Actions
+   No part of this repository—including HTML, CSS, JavaScript, equations, presets,
+   or instructional copy—may be copied, modified, forked for redistribution,
+   re-hosted, incorporated into derivative works, or used for commercial purposes
+   without prior written permission from the copyright holder.
+
+3. Academic Inquiries
+   Instructors or researchers interested in adopting, linking to, or adapting
+   these demonstrations for educational use should contact the author for written
+   permission.
+
+4. Disclaimer
+   THESE MATERIALS ARE PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+   IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+   FITNESS FOR A PARTICULAR PURPOSE, AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+   COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES, OR OTHER LIABILITY ARISING
+   FROM THE USE OF THESE MATERIALS.
