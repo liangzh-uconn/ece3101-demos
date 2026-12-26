@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ECE 3101 · M5 · Poles, Zeros &amp; Stability Lab · v2</title>
+<style>
+:root{--ink:#142846;--muted:#546882;--line:#dbe3ee;--blue:#205cdb;--tint:#edf4ff;--orange:#bf6008;--teal:#087f70;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:#f4f7fb;color:var(--ink);font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+button,select,input{font:inherit;color:inherit}button,select{cursor:pointer}button,select,input[type=number]{border:1px solid #d2ddeb;background:white;border-radius:7px;min-height:34px;padding:6px 12px;font-size:14px;font-weight:550}
+button:hover,select:hover{background:#f3f7ff;border-color:#a6bbdf}
+button{display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+button:disabled{opacity:.45;cursor:default}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #83b3ff;outline-offset:2px}
+svg.ico{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+sub,sup{line-height:0}
+main{max-width:1500px;margin:auto;padding:22px clamp(16px,3.3vw,54px) 30px}
+header,.row,.brand,nav,.tabs,.key,.legend,.switch,.seg,.title,.tools{display:flex;align-items:center}
+header,.row,nav,.title,.tools{justify-content:space-between;gap:12px}
+.brand{gap:15px}.brand>svg{width:52px;height:52px;flex:none}
+.kicker{font-size:12px;font-weight:720;letter-spacing:1.45px;color:var(--blue);margin-bottom:2px}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(24px,2.25vw,34px);line-height:1.16;letter-spacing:-.95px}h2{font-size:19px;letter-spacing:-.4px}
+nav{border-bottom:1px solid #cdd9e8;margin:16px 0 16px;min-height:56px}
+.tabs{gap:24px}.tabs button{color:var(--muted);font-size:16px;min-height:55px;padding:0 4px;border:0;border-bottom:3px solid transparent;border-radius:0;background:transparent;margin-bottom:-1px;gap:9px}
+.tabs button[aria-pressed=true]{border-color:var(--blue);color:var(--blue);font-weight:700}.tabs button:hover{color:var(--blue)}
+#badge{display:flex;gap:8px;align-items:center;justify-content:center;color:#086647;background:#e3f7ee;border:1px solid #b1e6d2;border-radius:24px;font-size:14px;font-weight:650;padding:7px 13px;text-align:center}
+#badge[data-state=warn]{color:#905007;background:#fff4d7;border-color:#efd398}#badge[data-state=bad]{color:#b22c38;background:#ffe8eb;border-color:#ffc3cc}
+#badge:before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.card{background:white;border:1px solid var(--line);box-shadow:0 2px 4px #1d325607;border-radius:14px;min-width:0}
+.settings{display:grid;grid-template-columns:1.05fr 1.1fr 1.1fr 1fr;padding:17px 0;align-items:center;margin-bottom:16px;row-gap:18px}
+.setting{padding:0 clamp(15px,1.7vw,28px);min-width:0;display:grid;gap:9px}
+.setting+.setting{border-left:1px solid var(--line)}
+.setting>label,.setting .row{font-size:14px;font-weight:620}
+.setting>label{color:var(--muted)}.setting select{width:100%;min-width:0;padding:7px}
+input[type=number]{width:74px;text-align:center;padding:3px 1px 3px 6px;font:600 15px var(--mono);min-height:29px;background:#f4f8ff;border:1px solid #d9e6fa;color:var(--blue)}
+input[type=range]{margin:0;width:100%;height:26px;appearance:none;-webkit-appearance:none;background:transparent;cursor:pointer;--slider:var(--blue);--track:linear-gradient(to right,var(--slider) 0 var(--fill),#e0e7f1 var(--fill) 100%)}
+input[type=range]::-webkit-slider-runnable-track{height:5px;background:var(--track);border-radius:8px}
+input[type=range]::-moz-range-track{height:5px;background:var(--track);border-radius:8px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:17px;height:17px;background:white;border:4px solid var(--slider);border-radius:50%;box-shadow:0 1px 4px #12366e42;margin-top:-6px}
+input[type=range]::-moz-range-thumb{height:10px;width:10px;background:white;border:4px solid var(--slider);border-radius:50%;box-shadow:0 1px 4px #12366e42}
+input[type=range]:disabled{--slider:#c3cedd!important;cursor:default}input:disabled{color:#95a4b8;background:#f6f8fa;border-color:#e2e8f0}
+.switch{gap:8px;cursor:pointer}.switch input{margin:0;appearance:none;flex:none;width:32px;height:18px;border-radius:16px;background:#a6b5c9;cursor:pointer;padding:3px}.switch input:checked{background:var(--blue)}.switch input:before{content:"";display:block;background:white;width:12px;height:12px;border-radius:50%;transition:transform .1s}.switch input:checked:before{transform:translateX(14px)}
+#zeroOn:checked{background:var(--orange)}#z{--slider:var(--orange)}#zn:enabled{color:var(--orange);background:#fff7eb;border-color:#f5d8ae}
+#feedback{grid-template-columns:1.1fr 1fr 1fr 1.2fr}.quick{display:flex;gap:6px}.quick button{font:600 14px var(--mono);flex:1;padding:6px}
+.quick button[aria-pressed=true]{color:var(--blue);background:var(--tint);border-color:#bdd2fc}
+.plots{display:grid;grid-template-columns:44fr 56fr;gap:16px}
+.plot{padding:14px 19px 0;display:flex;flex-direction:column}
+.title{min-height:38px}.key,.legend{gap:16px;font-size:13px;font-weight:500;color:var(--muted)}.key{gap:6px}
+.cross,.circle{display:inline-block;width:15px;height:15px;position:relative}
+.cross:before,.cross:after{content:"";position:absolute;left:6px;width:2.6px;height:16px;border-radius:2px;background:var(--blue);transform:rotate(45deg)}.cross:after{transform:rotate(-45deg)}
+.circle{width:12px;height:12px;border:2.4px solid var(--orange);border-radius:50%}
+.seg{border-radius:8px;background:#edf1f7;padding:3px;gap:2px}
+.seg button{min-height:28px;background:none;border:1px solid transparent;color:var(--muted);font-size:13px;padding:3px 12px;border-radius:6px}
+.seg button[aria-pressed=true]{background:#fff;color:var(--blue);box-shadow:0 1px 3px #23345622;border-color:#dde5f0}
+.seg button:hover{color:var(--blue)}
+.graph{position:relative;height:clamp(275px,36vh,440px);margin:8px 0}
+.graph>svg{display:block;width:100%;height:100%;overflow:visible;user-select:none;-webkit-user-select:none}
+#plane{touch-action:none}#response{cursor:crosshair;touch-action:pan-y}
+.tools{border-top:1px solid #e4eaf2;min-height:52px;font-size:13px;color:var(--muted);flex-wrap:wrap;gap:6px;padding:8px 0}
+.tools button,.tools select{font-size:13px;min-height:30px;padding:4px 8px}.tools button{color:var(--blue);border-color:#d5e1f5}
+.tools .row{gap:9px}#fit[aria-pressed=true]{background:var(--tint);border-color:#a8c4f7}
+.line{width:21px;height:0;border-top:3px solid var(--blue);border-radius:2px}.line.gray{border-top:2px dashed #74849a}.line.dotted{border-top:2px dotted var(--teal)}
+#results{margin-top:16px;display:grid;grid-template-columns:2fr 1.45fr repeat(3,1fr);align-items:stretch;padding:19px 0}
+#results.loop{grid-template-columns:1.85fr 1fr 1.6fr 1fr 1fr}
+.metric{min-width:0;display:flex;flex-direction:column;justify-content:center;gap:8px;padding:0 clamp(12px,1.5vw,24px)}
+.metric+.metric{border-left:1px solid var(--line)}
+.metric .label{color:var(--muted);font-size:13px;font-weight:550}
+.val{font:600 20px/1.3 var(--mono);letter-spacing:-.6px;overflow-wrap:anywhere}
+.val small{font:500 13px Arial;color:var(--muted);letter-spacing:0}.roots{font-size:16px;line-height:1.45;color:#184eb8}
+.formula{display:flex;align-items:center;gap:9px;font:italic 21px Georgia,serif}
+.frac{display:inline-flex;flex-direction:column;align-items:stretch;text-align:center;font:19px/1.3 Georgia,serif}
+.frac>span{padding:2px 6px}.frac>span:first-child{border-bottom:1.4px solid currentColor}
+#note{display:flex;align-items:flex-start;gap:9px;color:#465d79;font-size:14px;margin:16px 3px 0}#note svg{margin-top:1px;color:var(--blue)}
+dialog{color:var(--ink);border:none;border-radius:16px;width:min(590px,95%);max-height:85vh;padding:24px 28px;box-shadow:0 20px 80px #00163844}
+dialog::backdrop{background:#0a213d66}dialog h3{font-size:16px;margin:19px 0 5px}dialog p{color:#415572;line-height:1.55}dialog form{margin:0}
+@media(min-width:1500px){.graph{height:clamp(330px,39vh,470px)}}
+@media(max-height:820px) and (min-width:961px){main{padding-top:13px}nav{margin:8px 0 12px;min-height:49px}.tabs button{min-height:49px}.settings{padding:12px 0;margin-bottom:12px}.plot{padding-top:9px}.graph{height:clamp(230px,35vh,290px);margin:4px 0}#results{padding:13px 0;margin-top:12px}.tools{min-height:45px}#note{margin-top:11px}}
+@media(max-width:1140px){.plots{grid-template-columns:46fr 54fr}.setting{padding:0 13px}.row{gap:6px}.setting .row{font-size:13px}.tabs button{font-size:15px}.tabs{gap:12px}#badge{font-size:13px}.plot{padding-inline:14px}.metric{padding:0 12px}.val{font-size:17px}.roots{font-size:15px}.frac{font-size:17px}.tools{font-size:12px}.legend{gap:10px}#dragHint{display:none}}
+@media(max-width:960px){main{padding:16px}.settings,#feedback{grid-template-columns:1fr 1fr}.setting:nth-child(3){border:0}.setting{padding:0 18px}.tabs button{font-size:14px}.tabs{gap:8px}nav{flex-wrap:wrap;border:0;margin:8px 0 12px;gap:10px}.tabs{border-bottom:1px solid #ccd9e9;width:100%}.tabs button{min-height:44px}#badge{justify-content:flex-start}.title h2{font-size:17px}.plots{gap:12px;grid-template-columns:1fr 1.15fr}.graph{height:282px}.tools .legend{gap:8px}.tools .key{font-size:12px}.metric{padding:0 10px}#results,#results.loop{grid-template-columns:repeat(6,1fr);row-gap:18px}.metric{grid-column:span 2}.metric:nth-child(1),.metric:nth-child(2){grid-column:span 3}.metric:nth-child(3){border:0}.formula{font-size:19px}.seg button{padding:3px 8px}}
+@media(max-width:740px){main{padding:12px}.plots{grid-template-columns:1fr}.brand{gap:9px}.brand>svg{width:37px;height:37px}h1{font-size:20px;letter-spacing:-.55px}.kicker{font-size:10px;letter-spacing:.8px}.brand+div button{padding:7px}.brand+div button span{display:none}.setting{padding:0 10px;gap:5px}.setting .row{flex-wrap:wrap;gap:4px}.setting .row,.setting>label,.setting select{font-size:13px}.settings{row-gap:14px;padding:12px 0}.tabs button{font-size:14px;gap:5px}.tabs{justify-content:space-around}.title h2{font-size:18px}#badge{font-size:12px;padding:6px 10px}.graph{height:268px}.plot{padding:10px 12px 0}#results,#results.loop{grid-template-columns:1fr 1fr;gap:15px 0;padding:15px 3px}.metric,.metric:nth-child(2){grid-column:span 1}.metric:nth-child(1){grid-column:span 2}.metric:nth-child(even){border:0}.metric:nth-child(3){border-left:1px solid var(--line)}input[type=number]{font-size:14px;width:62px;padding:3px}.quick button{padding:4px 2px;font-size:12px}.setting input[type=range]{height:32px}.tools{min-height:44px}.metric{gap:4px}.setting select{padding:7px 3px}}
+@media(max-width:450px){.tabs .ico{display:none}.tabs button{font-size:13px}.setting .row{font-size:12px}.setting{padding:0 8px}.title h2{font-size:16px}.quick{gap:3px}.quick button{font-size:11px}.key{font-size:12px}.switch{gap:5px}.switch input{width:28px}.switch input:checked:before{transform:translateX(10px)}.tools .row{gap:4px}.tools button{font-size:12px;padding:4px 6px}.brand>svg{display:none}.graph{height:252px}}
+@media print{body{background:white}main{padding:0}.graph{height:270px}header .row{display:none}.card{break-inside:avoid}}
+
+#feedback{row-gap:0;padding-top:0}
+#loopView{grid-column:1/-1;display:flex;align-items:center;border-bottom:1px solid var(--line);margin-bottom:14px;padding:6px 1.5%;gap:1%}
+#blockDiagram{display:block;min-width:0;width:70%;max-width:850px;margin:auto}
+#transfer{display:grid;justify-items:center;gap:6px;width:29%;border-left:1px solid var(--line);flex:none}
+#transfer strong{color:var(--muted);font-size:14px}
+#transfer .formula{gap:7px;white-space:nowrap;font-size:20px}
+#transfer .frac{font-size:18px}
+#feedback>.setting:nth-child(2){border:0}
+#plant,#transfer .p{color:#096e62}
+#transfer .g{color:#184eb8}
+@media(min-width:961px) and (max-height:850px){
+ #loopView{margin-bottom:9px;padding-block:3px}
+ #blockDiagram{max-width:730px}
+ #feedback{padding-bottom:9px}
+ #feedback .setting{gap:4px}
+ #feedback:not([hidden])~.plots .graph{height:clamp(192px,calc(100vh - 567px),282px)}
+}
+@media(max-width:960px){
+ #feedback{row-gap:14px}
+ #feedback>.setting:nth-child(3){border-left:1px solid var(--line)}
+ #feedback>.setting:nth-child(4){border:0}
+ #loopView{margin:0;flex-direction:column;padding:6px 8px 10px}
+ #blockDiagram{width:100%;max-width:700px}
+ #transfer{width:100%;display:flex;justify-content:center;border:0;gap:16px}
+ #transfer .frac{font-size:16px}
+ #transfer .formula{font-size:17px}
+}
+@media(max-width:500px){#transfer strong{display:none}#loopView{padding-inline:3px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div class="brand">
+ <svg viewBox="0 0 52 52" aria-hidden="true"><rect width="52" height="52" fill="#205cdb" rx="13"/><path d="M6 27h4c3 0 4-16 8-16s5 29 9 29 5-21 9-21 3 8 10 8" fill="none" stroke="white" stroke-width="3" stroke-linecap="round"/></svg>
+ <div><div class="kicker">ECE 3101 &nbsp;·&nbsp; SIGNALS &amp; SYSTEMS &nbsp; / &nbsp; M5</div><h1>Poles, Zeros &amp; Stability Lab</h1></div>
+ </div>
+ <div class="row">
+ <button id="guide" aria-label="Lab guide"><svg class="ico" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></svg><span>Lab guide</span></button>
+ <button id="reset" aria-label="Reset current mode"><svg class="ico" viewBox="0 0 24 24"><path d="M3 4v6h6M3.5 10a8.6 8.6 0 1 1 1.7 7"/></svg><span>Reset</span></button>
+ </div>
+</header>
+<nav aria-label="Lab mode">
+<div class="tabs">
+ <button id="exploreTab" aria-pressed="true"><svg class="ico" viewBox="0 0 24 24"><path d="M12 2v20M2 12h20M3 3l5 5M3 8l5-5"/><circle cx="18" cy="18" r="3"/></svg>Pole-Zero Explorer</button>
+ <button id="loopTab" aria-pressed="false"><svg class="ico" viewBox="0 0 24 24"><path d="M2 7h6m8 0h6m-2 0v11H5V8m-3 4 3-4 3 4"/><rect x="8" y="3" width="8" height="8" rx="1"/></svg>Feedback Gain K Lab</button>
+</div>
+<div id="badge" role="status"></div>
+</nav>
+<section id="explorer" class="card settings" aria-label="Explorer parameters">
+ <div class="setting"><label for="model">Pole configuration</label><select id="model"><option value="pair">Conjugate pair</option><option value="real">Two real poles</option><option value="repeat">Repeated ±jω</option></select></div>
+ <div class="setting"><div class="row"><label id="al" for="a">Real part σ</label><input id="an" type="number" aria-labelledby="al"></div><input id="a" type="range" aria-labelledby="al"></div>
+ <div class="setting"><div class="row"><label id="bl" for="b">Frequency ω<sub>d</sub></label><input id="bn" type="number" aria-labelledby="bl"></div><input id="b" type="range" aria-labelledby="bl"></div>
+ <div class="setting"><div class="row"><label class="switch"><input id="zeroOn" type="checkbox" role="switch"><span id="zl">Zero z₁</span></label><input id="zn" type="number" aria-labelledby="zl"></div><input id="z" type="range" aria-labelledby="zl"></div>
+</section>
+<section id="feedback" class="card settings" aria-label="Unity negative feedback" hidden>
+ <div id="loopView">
+  <svg id="blockDiagram" role="img" aria-label="Unity negative feedback"></svg>
+  <div id="transfer">
+   <strong>Closed-loop transfer function</strong>
+   <div class="formula">T(s) = <span class="frac"><span>Y(s)</span><span>X(s)</span></span> = <span class="frac"><span><i class="g">G(s)</i> <i class="p">P(s)</i></span><span>1 + <i class="g">G(s)</i> <i class="p">P(s)</i></span></span></div>
+  </div>
+ </div>
+ <div class="setting"><label for="plant">Plant P(s)</label><select id="plant"><option value="first">1 / (s − 1)</option><option value="second">1 / [s(s + 8)]</option></select></div>
+ <div class="setting"><div class="row"><label id="kl" for="k">Gain K</label><input id="kn" type="number" aria-labelledby="kl"></div><input id="k" type="range" aria-labelledby="kl"></div>
+ <div class="setting"><div class="row"><label class="switch"><input id="pi" type="checkbox" role="switch"><span id="il">PI · K₂</span></label><input id="in" type="number" aria-labelledby="il"></div><input id="i" type="range" aria-labelledby="il"></div>
+ <div class="setting"><label>PI presets (K, K₂)</label><div class="quick"><button id="piA">(4, 2)</button><button id="piB">(2, −12)</button></div></div>
+</section>
+<div class="plots">
+<section class="card plot">
+ <div class="title"><h2>s-Plane</h2><div class="legend"><span class="key"><i class="cross"></i>Poles</span><span class="key"><i class="circle"></i>Zero</span></div></div>
+ <div class="graph"><svg id="plane" role="img" aria-label="Pole and zero locations"></svg></div>
+ <div class="tools" id="planeTools"><span id="dragHint">Drag a pole or zero</span><div class="row"><span>Snap to</span><button id="snapJ">jω-axis</button><button id="snapR">Real axis</button></div></div>
+ <div class="tools" id="locusTools" hidden><span class="key"><i class="line dotted"></i><span id="locusKey">Pole paths</span></span><div class="row"><button id="fit" aria-pressed="false">Fit poles</button><label class="switch"><input type="checkbox" role="switch" id="locus" checked>Paths</label></div></div>
+</section>
+<section class="card plot">
+ <div class="title"><h2>Time response</h2><div class="seg" id="inputType"><button id="step" aria-pressed="true">Step</button><button id="impulse" aria-pressed="false">Impulse</button></div><span id="unit" class="key" hidden>Unit step · x(t) = u(t)</span></div>
+ <div class="graph"><svg id="response" role="img" aria-label="Time response"></svg></div>
+ <div class="tools"><div class="legend"><span class="key"><i class="line"></i><span id="outputKey">y(t)</span></span><label class="switch" id="envKey" hidden><input type="checkbox" id="env" role="switch" checked>Envelope</label><span class="key" id="inputKey"><i class="line gray"></i>x(t) = u(t)</span></div><label class="row">Time span<select id="span"><option value="1">1 s</option><option value="2">2 s</option><option value="4">4 s</option><option value="8" selected>8 s</option><option value="16">16 s</option><option value="32">32 s</option></select></label></div>
+</section>
+</div>
+<section id="results" class="card" aria-label="System readouts"></section>
+<div id="note"><svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.5v.2"/></svg><p id="message"></p></div>
+</main>
+<dialog id="help" aria-labelledby="ht">
+<div class="row"><h2 id="ht">Lab guide · M5 v2</h2><form method="dialog"><button>Close</button></form></div>
+<h3>Move the poles</h3>
+<p>Drag either ×, adjust the sliders, or enter numbers. The real part σ controls the exponential envelope. The imaginary part ω<sub>d</sub> sets the oscillation frequency in rad/s. Snap to the jω-axis, then to the real axis to compare simple imaginary poles with a double pole at zero.</p>
+<h3>Compare responses</h3>
+<p>The model is causal with zero initial conditions. For x(t) = u(t), the output is the step response y(t). For x(t) = δ(t), y(t) = h(t). For a complex pair, the dashed impulse envelopes are ±R exp(σt), where R is the amplitude of the sinusoidal factor. Point at the curve for a sample. Change the time span to see fast transients or slow decay.</p>
+<p>For the denominator D(s), H(s) = D(0)/D(s) with a numerator of 1 when D(0) = 0. Enabling z₁ multiplies H(s) by (s − z₁)/3, so the default zero at −3 preserves DC gain. Moving the zero past zero reverses the sign of the final step value for a stable pair.</p>
+<h3>Interpret stability</h3>
+<p>The badge uses characteristic roots pᵢ = λᵢ before any pole-zero cancellation. A simple imaginary-axis pole allows a bounded free oscillation or constant mode, but a resonant bounded input can produce unbounded output. A repeated imaginary-axis pole produces a growing mode. The 2% settling estimate tₛ ≈ 4/|σ| applies to decaying modes. Zeros and repeated poles can change the actual settling time.</p>
+<h3>Close the loop</h3>
+<p>The summing junction subtracts the output from the reference, E(s) = X(s) − Y(s). The controller G(s) converts this error into the plant input U(s). The plant produces Y(s) = P(s)U(s). Choose proportional control G(s) = K or turn on PI for G(s) = K + K₂/s. Use Fit poles to enlarge closely spaced poles. Each axis scales independently. The teal paths sweep K over the slider range with K₂ held fixed. With K₂ = 0 the controller reduces to proportional gain. The PI presets keep the selected plant.</p>
+<p>For a stable loop, the signed step error is e<sub>ss</sub> = 1 − T(0). A zero controller gives y(t) = 0 even if the plant has unstable internal dynamics. The badge still describes those dynamics. When an unstable pole cancels exactly, the final value and error use the reduced transfer function for zero initial conditions.</p>
+</dialog>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), abs=Math.abs, clamp=(x,l,h)=>Math.max(l,Math.min(h,x));
+const A=()=>({model:'pair',a:-.8,b:4,z:-3,zeroOn:false,env:true,impulse:false,span:8});
+const B=()=>({plant:'first',pi:false,k:3,i:2,span:8,locus:true,fit:false});
+let explorer=A(),feedback=B(),loop=false,state=explorer,drag=null,planeMap,series,plotMap,model;
+const minus=s=>String(s).replace(/-/g,'−');
+function fmt(x,n=3){
+ if(abs(x)<1e-10)return '0';
+ if(abs(x)>=10000||abs(x)<.5*10**(-n))return minus(x.toExponential(2).replace('e+','e'));
+ return minus(+x.toFixed(n));
+}
+function poly(coeff){
+ let s='';
+ coeff.forEach((x,i)=>{
+  if(abs(x)<1e-10)return;
+  const d=coeff.length-1-i;
+  s+=x<0?(s?' − ':'−'):(s?' + ':'');
+  if(!d||abs(abs(x)-1)>1e-10)s+=fmt(abs(x),5);
+  if(d)s+='<i>s</i>'+(d>1?'<sup>'+d+'</sup>':'');
+ });return s||'0';
+}
+const C=(r,j=0)=>({r:abs(r)<1e-10?0:r,j:abs(j)<1e-10?0:j});
+const pair=(r,j)=>[C(r,j),C(r,-j)];
+function roots(d){
+ if(d.length===2)return [C(-d[1])];
+ if(d.length===3){
+  const u=-d[1]/2,v=u*u-d[2];
+  return v< -1e-10?pair(u,Math.sqrt(-v)):[C(u+Math.sqrt(Math.max(0,v))),C(u-Math.sqrt(Math.max(0,v)))];
+ }
+ // Depressed cubic for PI with the integrator plant. Preserve multiplicity at branch points.
+ const [,a,b,c]=d,p=b-a*a/3,q=2*a**3/27-a*b/3+c,D=q*q/4+(p/3)**3,h=-a/3;
+ if(abs(D)<1e-9){let v=Math.cbrt(-q/2);return [C(h+2*v),C(h-v),C(h-v)]}
+ if(D<0){
+  const v=Math.sqrt(-p/3),angle=Math.acos(clamp(-q/(2*v**3),-1,1))/3;
+  return [0,1,2].map(l=>C(h+2*v*Math.cos(angle+2*Math.PI*l/3)));
+ }
+ const u=Math.cbrt(-q/2-(Math.sign(q)||1)*Math.sqrt(D)),v=-p/(3*u);
+ return [C(h+u+v),...pair(h-(u+v)/2,Math.sqrt(3)*abs(u-v)/2)];
+}
+function loopDen(k,i,first){
+ return first?(i?[1,k-1,i]:[1,k-1]):(i?[1,8,k,i]:[1,8,k]);
+}
+function system(){
+ let d,n,p,z=null,quiet=false;
+ if(loop){
+  const {plant,k,pi}=state,i=pi?state.i:0;
+  d=loopDen(k,i,plant==='first');n=i?[k,i]:[k];p=roots(d);quiet=!k&&!i;
+  if(i&&k)z=-i/k;
+ }else{
+  const {a,b}=state;
+  if(state.model==='pair'){d=[1,-2*a,a*a+b*b];p=pair(a,b)}
+  if(state.model==='real'){d=[1,-a-b,a*b];p=[C(a),C(b)]}
+  if(state.model==='repeat'){d=[1,0,2*b*b,0,b**4];p=[...pair(0,b),...pair(0,b)]}
+  const gain=d.at(-1)||1;
+  n=[gain];if(state.zeroOn){z=state.z;n=[gain/3,-gain*z/3]}
+ }
+ const repeated=p.some((v,l)=>v.r===0&&p.some((w,m)=>m!==l&&w.r===0&&abs(v.j-w.j)<1e-8));
+ const status=p.some(x=>x.r>0)||repeated?'bad':p.some(x=>!x.r)?'warn':'good';
+ const cancel=z!==null&&p.some(v=>!v.j&&abs(v.r-z)<1e-8);
+ // A cancelled unstable mode can remain internally unstable while y(t) converges.
+ const hiddenRHP=loop&&cancel&&z>0&&p.filter(v=>v.r>=0).length===1;
+ const dc=quiet?0:status==='good'||hiddenRHP?n.at(-1)/d.at(-1):null;
+ return {d,n,p,z,status,dc,quiet,alpha:Math.max(...p.map(v=>v.r)),cancel};
+}
+// Propagate a controllable companion realization. The extra state holds the
+// constant step input. Scaling and squaring avoids partial fractions near repeated poles.
+function samples(m,T,N,impulse){
+ let {d,n}=m;
+ if(m.cancel){
+  const q=[1];for(let j=1;j<d.length-1;j++)q.push(d[j]+m.z*q[j-1]);
+  d=q;n=[n[0]];
+ }
+ const r=d.length-1,L=r+1,mat=fn=>Array.from({length:L},(_,i)=>Array.from({length:L},(_,j)=>fn(i,j)));
+ function mul(a,b){
+  return mat((i,j)=>{let s=0;for(let k=0;k<L;k++)s+=a[i][k]*b[k][j];return s});
+ }
+ const dt=T/N,scale=Math.max(0,Math.ceil(Math.log2(2*dt*d.reduce((t,x)=>t+abs(x),0))));
+ const M=mat((i,j)=>dt/2**scale*(i===r?0:i===r-1?(j===r?1:-d[r-j]):+(j===i+1)));
+ let E=mat((i,j)=>+(i===j)),Q=E;
+ for(let l=1;l<=14;l++){
+  const prod=mul(Q,M);Q=mat((i,j)=>prod[i][j]/l);E=mat((i,j)=>E[i][j]+Q[i][j]);
+ }
+ for(let l=0;l<scale;l++)E=mul(E,E);
+ let x=Array(L).fill(0),v=Array(L).fill(0);x[impulse?r-1:r]=1;
+ const out=new Float64Array(N+1);
+ for(let k=0;k<=N;k++){
+  for(let j=0;j<n.length;j++)out[k]+=n[n.length-1-j]*x[j];
+  for(let i=0;i<L;i++){let t=0;for(let j=0;j<L;j++)t+=E[i][j]*x[j];v[i]=t}
+  [x,v]=[v,x];
+ }
+ return out;
+}
+function rootText(v,conj=false){
+ return v.j?(v.r?fmt(v.r):'')+(conj?' ± ':v.j>0?(v.r?' + ':''):' − ')+'j'+fmt(abs(v.j)):fmt(v.r);
+}
+function groups(p){
+ const list=[];
+ for(const v of p){
+  const g=list.find(w=>abs(v.r-w.r)<1e-7&&abs(v.j-w.j)<1e-7);
+  if(g)g.count++;else list.push({...v,count:1});
+ }return list;
+}
+function readouts(m){
+ const {p,n,d,status,alpha,dc,z}=m, badge=$('badge');
+ badge.dataset.state=status;
+ const label={good:'BIBO & Asymptotically Stable (all Re(pᵢ) < 0)',warn:'Marginally Stable (jω-axis simple poles)',bad:'Unstable (RHP or repeated jω poles)'}[status];
+ if(badge.textContent!==label)badge.textContent=label;
+ const metric=(l,v,cls='')=>'<div class="metric"><div class="label">'+l+'</div><div class="val '+cls+'">'+v+'</div></div>';
+ const formula=(l,num,den)=>'<div class="metric"><div class="formula">'+l+'(s) = <span class="frac"><span>'+num+'</span><span>'+den+'</span></span></div></div>';
+ const displayRoots=groups(p).filter(v=>v.j>=0).map(v=>rootText(v,v.j>0)+(v.count>1?' ×'+v.count:'')).join('<br>');
+ const poles=metric('Poles &nbsp; p<sub>i</sub> = λ<sub>i</sub>',displayRoots,'roots');
+ const numText=!loop&&z!==null?((d.at(-1)||1)===1?'':fmt(d.at(-1),5))+'('+poly([1,-z])+')':'';
+ let content=formula(loop?'T':'H',numText||poly(n),(numText?'3('+poly(d)+')':poly(d))),note='';
+ if(loop){
+  const {k,i,pi,plant}=state;
+  const controller=pi&&i?fmt(k)+(i<0?' − ':' + ')+fmt(abs(i))+'/s':fmt(k);
+  content+=metric('Controller G(s)',controller,'roots')+poles+metric('Final value y(∞)',dc===null?'—':fmt(dc))+metric('Step error e<sub>ss</sub>',dc===null?'—':fmt(1-dc));
+  const criterion=plant==='first'?(pi&&i?'K > 1 and K₂ > 0':'K > 1'):(pi&&i?'K > 0 and 0 < K₂ < 8K':'K > 0');
+  note='Unity negative feedback. Stability requires '+criterion+'. ';
+  if(pi&&!i)note+='K₂ = 0 reduces PI to proportional control. ';
+  if(m.quiet)note+='The controller is zero, so the output stays zero. The plant’s internal modes remain.';
+  else if(dc===null)note+='The step response does not settle, so eₛₛ is undefined.';
+  else if(m.cancel&&status==='bad')note+='The output settles despite internal instability.';
+  else if(pi&&i)note+='Integral action drives the steady-state step error to zero.';
+  else if(plant==='first')note+='The signed error is negative because the output settles above 1.';
+  else note+='The integrator in the plant gives zero steady-state step error.';
+ }else{
+  const wn=d.length===3&&d[2]>=0?Math.sqrt(d[2]):0,ts=alpha<0?4/abs(alpha):null;
+  content+=poles+metric('Damping ratio ζ',wn?fmt(d[1]/(2*wn)):'—')+metric('Natural freq. ω<sub>n</sub>',wn?fmt(wn)+' <small>rad/s</small>':d.length===3&&d[2]===0?'0 <small>rad/s</small>':'—')+metric('Settling time t<sub>s</sub> ≈',ts===null?'No settling':fmt(ts,2)+' <small>s</small>');
+  if(m.cancel)note='The zero cancels one pole in H(s). The badge and pole list retain all internal modes.';
+  else if(status==='warn')note='A simple pole on the jω-axis prevents decay. A bounded input at its frequency can produce an unbounded response.';
+  else if(status==='bad')note=alpha>0?'A right-half-plane pole produces exponential growth. Reduce the time span to inspect the first few seconds.':'Repeated poles on the jω-axis produce growing modes, even though their real parts are zero.';
+  else if(z!==null)note='The zero multiplies H(s) by (s − z₁)/3. '+(z>0?'A right-half-plane zero causes an initial step motion opposite to the final value.':'Move it along the real axis to reshape the response while keeping the poles fixed.');
+  else if(state.model==='real')note='The slower pole sets the long-term decay rate. Coincident real poles also introduce a term proportional to t exp(σt).';
+  else note='Drag a pole toward the jω-axis to slow the decay. The 2% settling-time estimate is tₛ ≈ 4/|σ|.';
+ }
+ if(loop&&m.cancel)note+=' A pole cancels in T(s). The badge retains the internal mode.';
+ $('results').classList.toggle('loop',loop);$('results').innerHTML=content;$('message').textContent=note;
+}
+const ink='#50647e',blue='#205cdb',green='#087f70',orange='#bd5c06',grid='#dfe7f1';
+const num=x=>+x.toFixed(2);
+const line=(a,b,c,d,color,w=1,dash='')=>'<line x1="'+num(a)+'" y1="'+num(b)+'" x2="'+num(c)+'" y2="'+num(d)+'" stroke="'+color+'" stroke-width="'+w+'" '+(dash?'stroke-dasharray="'+dash+'"':'')+'/>';
+const txt=(x,y,t,c=ink,anchor='middle',size=12,w=500,extra='')=>'<text x="'+num(x)+'" y="'+num(y)+'" fill="'+c+'" text-anchor="'+anchor+'" font-size="'+size+'" font-weight="'+w+'" '+extra+'>'+t+'</text>';
+const rect=(x,y,w,h,c,r=0)=>'<rect x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" fill="'+c+'" rx="'+r+'"/>';
+const halo='paint-order="stroke" stroke="white" stroke-width="3.5" stroke-linejoin="round"';
+function stepSize(span,target){
+ const t=span/target,base=10**Math.floor(Math.log10(t));
+ return [1,2,2.5,5,10].find(v=>v*base>=t-.00000001)*base;
+}
+function drawPlane(m){
+ const svg=$('plane'),W=svg.clientWidth,H=svg.clientHeight;
+ if(!W||!H)return;
+ const first=state.plant==='first',L=31,R=W-12,U=13,V=H-27;
+ let lo=-6,hi=4,top=11;
+ if(loop){
+  lo=first?-10:-12;hi=7;top=first?6:8;
+  const all=m.p.map(v=>v.r);
+  lo=Math.min(lo,Math.floor(Math.min(...all))-1);hi=Math.max(hi,Math.ceil(Math.max(...all))+1);
+  const jMax=Math.max(...m.p.map(v=>abs(v.j)));
+  top=Math.max(top,Math.ceil(jMax)+1);
+  if(state.fit){
+   lo=Math.min(-1,Math.floor(Math.min(...all))-.5);
+   hi=Math.max(1,Math.ceil(Math.max(...all))+.5);
+   top=jMax?Math.max(.5,Math.ceil(3*jMax)/2):2;
+  }
+ }
+ const X=r=>L+(r-lo)*(R-L)/(hi-lo),Y=j=>(U+V)/2-j*(V-U)/(2*top),x0=X(0),y0=Y(0);
+ planeMap={X,Y,L,R,U,V,lo,hi,top,targets:[]};
+ const dx=stepSize(hi-lo,(R-L)/38),dy=stepSize(2*top,(V-U)/22);
+ let s='<defs><clipPath id="planeBounds">'+rect(L,U,R-L,V-U,'white')+'</clipPath></defs>';
+ s+=rect(L,U,x0-L,V-U,'#eef9f5')+rect(x0,U,R-x0,V-U,'#fff2f1');
+ for(let r=Math.ceil(lo/dx)*dx;r<=hi+.00001;r+=dx){
+  const x=X(r);s+=line(x,U,x,V,r<0?'#d4e9e3':'#f2deda')+txt(x,V+17,fmt(r));
+ }
+ for(let j=-Math.floor(top/dy)*dy;j<=top+.0001;j+=dy){
+  const y=Y(j);s+=line(L,y,x0,y,'#d4e9e3')+line(x0,y,R,y,'#f2deda')+txt(L-8,y+4,fmt(j),ink,'end');
+ }
+ s+=line(L,y0,R,y0,'#71869b',1.45)+line(x0,U,x0,V,'#637990',1.55);
+ s+=txt(x0+7,U+11,'jω',ink,'start',13,650,halo)+txt(R-5,y0-8,'σ',ink,'end',14,650,halo);
+ if(x0-L>64)s+=txt(L+10,U+17,'LHP','#418472','start',12,700);
+ if(R-x0>65)s+=txt(R-10,U+17,'RHP','#bc6465','end',12,700);
+ if(loop&&state.locus){
+  const i=state.pi?state.i:0,paths=[];
+  for(let j=0;j<=600;j++){
+   const k=+$('k').min+(+$('k').max-+$('k').min)*j/600;
+   for(const v of roots(loopDen(k,i,first)))paths.push('M'+num(X(v.r))+' '+num(Y(v.j))+'h.1');
+  }
+  s+='<path clip-path="url(#planeBounds)" d="'+paths.join('')+'" fill="none" stroke="'+green+'" stroke-width="2.5" stroke-linecap="round" opacity=".63"/>';
+ }
+ if(!loop&&state.model==='pair'&&state.b>0){
+  const x=X(state.a);s+=line(x,Y(state.b),x,Y(-state.b),'#628fe6',1.35,'4 4');
+  for(const v of m.p)s+=line(x,Y(v.j),x0,Y(v.j),'#628fe6',1.2,'4 4');
+ }
+ let labels=[],marks='';
+ const grouped=groups(m.p);
+ grouped.forEach((v,l)=>{
+  const x=X(v.r),y=Y(v.j);
+  planeMap.targets.push({x,y,key:state.model==='real'?(l?'b':'a'):'pole'});
+  marks+='<g transform="translate('+x+' '+y+')"><circle r="14" fill="'+blue+'" opacity=".105"/><path d="M-6-6L6 6M-6 6L6-6" fill="none" stroke="'+blue+'" stroke-width="3.5" stroke-linecap="round"/></g>';
+  const label=rootText(v)+(v.count>1?' ×'+v.count:'');
+  const right=x+label.length*7.6+20<R&&!(x<x0&&x0-x<label.length*7.6+18&&x>L+label.length*7.6+20);
+  let tx=x+(right?15:-15),ty=y+4;
+  if(!v.j||abs(y-y0)<20){
+   ty=y+(v.j<0?26:-17);tx=clamp(x,L+label.length*3.6,R-label.length*3.6);
+   if(!v.j&&l===1&&abs(x-X(grouped[0].r))<90)ty=y+27;
+   labels.push([tx,ty,label,blue,'middle']);
+  }else labels.push([tx,ty,label,blue,right?'start':'end']);
+ });
+ if(m.z!==null){
+  const x=X(clamp(m.z,lo,hi));
+  planeMap.targets.unshift({x,y:y0,key:'z'});
+  const outside=m.z<lo||m.z>hi;
+  if(!outside)marks+='<circle cx="'+x+'" cy="'+y0+'" r="9" fill="none" stroke="'+orange+'" stroke-width="3"/>';
+  labels.push([clamp(x,L+36,R-36),y0+26,(outside&&m.z<lo?'← ':'')+'z₁ = '+fmt(m.z)+(outside&&m.z>hi?' →':''),orange,'middle']);
+ }
+ let used=[];
+ for(let [x,y,t,c,anchor] of labels){
+  const w=t.length*7.6,left=x-(anchor==='middle'?w/2:anchor==='end'?w:0);
+  for(const d of [0,18,-18,36,-36,52,-52]){
+   const h=y+d;
+   if(h<U+9||h>V-2||(h<U+30&&(left<L+45||left+w>R-45))||used.some(v=>left<v.right+4&&left+w>v.left-4&&abs(h-v.y)<16)||planeMap.targets.some(v=>v.x>left-10&&v.x<left+w+10&&abs(h-4-v.y)<13))continue;
+   y=h;break;
+  }
+  used.push({left,right:left+w,y});s+=txt(x,y,t,c,anchor,W<370?12:13,650,halo);
+ }
+ svg.innerHTML=s+marks;svg.setAttribute('aria-label','s-plane. Poles '+m.p.map(v=>rootText(v)).join(', ')+(m.z===null?'':'. Zero '+fmt(m.z)));
+}
+function drawResponse(m){
+ const svg=$('response'),W=svg.clientWidth,H=svg.clientHeight,T=state.span,imp=!!state.impulse;
+ if(!W||!H)return;
+ const N=Math.max(1000,Math.round(W*2),T*90);
+ series=samples(m,T,N,imp);
+ const canEnv=imp&&state.model==='pair'&&state.b>0;
+ $('envKey').hidden=!canEnv;$('env').checked=!!state.env;
+ let min=Math.min(0,...series),max=Math.max(imp?0:1,...series),env=null;
+ if(canEnv&&state.env){
+  const A=m.n.length>1?m.n[0]:0,B=(m.n.at(-1)+state.a*A)/state.b;
+  const amp=Math.hypot(A,B);
+  env=t=>amp*Math.exp(state.a*t);
+  // Keep the signal legible near a real double pole, where the bound diverges.
+  const bound=Math.min(Math.max(env(0),env(T)),1.6*Math.max(abs(min),abs(max)));
+  min=-bound;max=bound;
+ }
+ const range=max-min||1;
+ const exp=Math.floor(Math.log10(Math.max(abs(min),abs(max))||1)),pow=exp>=4||exp< -2?exp:0,scale=10**pow;
+ const lo=(min-(min<0?.08:.04)*range)/scale,hi=(max+.11*range)/scale;
+ const L=W<410?40:49,R=W-15,U=14,V=H-32;
+ const X=t=>L+(R-L)*t/T,Y=v=>V-(V-U)*(v/scale-lo)/(hi-lo);
+ plotMap={X,Y,L,R,U,V,N,T,W};
+ let s='<defs><linearGradient id="shade" x1="0" x2="0" y1="0" y2="1"><stop stop-color="#3278ef" stop-opacity=".16"/><stop offset="1" stop-color="#3278ef" stop-opacity=".015"/></linearGradient></defs>';
+ const dy=stepSize(hi-lo,(V-U)/30),dx=T/(W<450?4:8);
+ for(let k=Math.ceil(lo/dy);k<=Math.floor(hi/dy);k++){
+  const v=k*dy,y=Y(v*scale);
+  s+=line(L,y,R,y,k?grid:'#98a9bc',k?1:1.3)+txt(L-8,y+4,fmt(v,4),ink,'end');
+ }
+ for(let k=0;k<=Math.round(T/dx);k++){
+  const t=k*dx,x=X(t);
+  s+=line(x,U,x,V,k?grid:'#98a9bc')+txt(x,V+18,fmt(t));
+ }
+ if(pow)s+=txt(L-3,U-3,'×10'+String(pow).split('').map(c=>c==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join(''),ink,'start',11,600);
+ s+=txt(R,V+31,'t (s)',ink,'end',12,550);
+ if(!imp)s+=line(L,Y(1),R,Y(1),'#75859b',1.8,'6 5');
+ if(env){
+  s+='<defs><clipPath id="envClip">'+rect(L,U,R-L,V-U,'white')+'</clipPath></defs>';
+  for(const sign of [1,-1]){
+   let path='';
+   for(let k=0;k<=480;k++)path+=(k?'L':'M')+num(X(k*T/480))+' '+num(Y(sign*env(k*T/480)));
+   s+='<path d="'+path+'" fill="none" stroke="'+green+'" stroke-width="1.6" stroke-dasharray="5 4" clip-path="url(#envClip)"/>';
+  }
+ }
+ let trace='';
+ for(let k=0;k<=N;k++)trace+=(k?'L':'M')+num(X(k*T/N))+' '+num(Y(series[k]));
+ s+='<path d="'+trace+'L'+R+' '+Y(0)+'L'+L+' '+Y(0)+'Z" fill="url(#shade)"/>';
+ if(!loop&&m.alpha<0&&4/abs(m.alpha)<T*.97&&4/abs(m.alpha)>T*.06){
+  const t=4/abs(m.alpha),x=X(t);
+  s+=line(x,U+19,x,V,green,1.2,'4 4')+txt(x,U+11,'tₛ ≈ '+fmt(t,2)+' s',green,x>R-55?'end':x<L+55?'start':'middle',12,650,halo);
+ }
+ s+='<path d="'+trace+'" stroke="'+blue+'" fill="none" stroke-width="3.1" stroke-linecap="round" stroke-linejoin="round"/><g id="probe"></g>';
+ svg.innerHTML=s;
+ svg.setAttribute('aria-label',(imp?'Impulse':'Unit-step')+' response from 0 to '+T+' seconds. Output at '+T+' seconds is '+fmt(series[N]));
+ $('outputKey').textContent=imp?'y(t) = h(t)':'y(t)';
+ $('inputKey').hidden=imp;
+}
+function inspect(e){
+ if(!plotMap)return;
+ const {X,Y,L,R,U,V,N,T,W}=plotMap;
+ const x=clamp(e.clientX-$('response').getBoundingClientRect().left,L,R);
+ const k=Math.round((x-L)*N/(R-L)),v=series[k],y=Y(v),t=k*T/N;
+ const w=136,tx=clamp(x+(x+w+16>R?-w-9:9),0,W-w),ty=y<U+72?V-52:U+2;
+ $('probe').innerHTML=line(x,U,x,V,'#71849e',1,'3 3')+'<circle cx="'+X(t)+'" cy="'+y+'" fill="'+blue+'" r="5" stroke="white" stroke-width="2"/>'+rect(tx,ty,w,50,'#172e50',7)+txt(tx+10,ty+19,'t = '+fmt(t,3)+' s','#ceddf3','start',13)+txt(tx+10,ty+38,(state.impulse?'h(t)':'y(t)')+' = '+fmt(v,4),'white','start',13,650);
+}
+function configure(id,min,max,step,disabled=false){
+ for(const el of [$(id),$(id+'n')]){
+  el.min=min;el.max=max;el.step=step;el.disabled=disabled;
+ }
+}
+function pressed(id,v){$(id).setAttribute('aria-pressed',String(!!v))}
+// Keep symbols in the blocks and numerical substitutions in the readouts.
+function drawLoop(){
+ const svg=$('blockDiagram'),w=Math.max(320,Math.round(svg.getBoundingClientRect().width));
+ const small=w<535, tight=w<400, h=small?116:124, y=small?49:50;
+ const sum=tight?44:small?61:88, r=small?10:14, tap=w-(tight?32:small?42:65);
+ const gap=tight?32:small?45:Math.round(w*.117), bw=(tap-sum-r-2*gap-(tight?14:small?21:34))/2;
+ const a=sum+r+gap, b=a+bw+gap, end=b+bw;
+ const cx=a+bw/2,px=b+bw/2,fs=small?14:18, mathSize=small?17:22;
+ const den=state.plant==='first'?'s − 1':'s(s + 8)';
+ const ink='#344e70',ctrl='#184eb8',plant='#096e62';
+ const label=(x,base,t,size=fs,c=ink,style='italic')=>
+  '<text x="'+x+'" y="'+base+'" fill="'+c+'" font-size="'+size+'" font-family="Georgia, serif" font-style="'+style+'" text-anchor="middle">'+t+'</text>';
+ const arrow=d=>'<path d="'+d+'" fill="none" stroke="'+ink+'" stroke-width="1.8" stroke-linejoin="round" marker-end="url(#loopArrow)"/>';
+ const block=(x,name,color,bg)=>`<rect x="${x}" y="5" width="${bw}" height="${2*y-10}" fill="${bg}" stroke="${color}" stroke-width="1.5" rx="7"/>
+  <text x="${x+bw/2}" y="${small?23:25}" text-anchor="middle" font-size="${w<350?10:tight?11:small?12:w<600?14:15}" font-weight="600" fill="${color}">${name}</text>`;
+ const fraction=(x,top,bottom,width,c)=>label(x,small?46:48,top,mathSize,c,top==='1'?'normal':'italic')+
+  `<path d="M${x-width/2} ${small?52:54}h${width}" stroke="${c}" stroke-width="1.5"/>`+
+  label(x,small?70:77,bottom,mathSize,c);
+ const controller=state.pi?label(cx-(small?14:18),small?58:61,'K +',mathSize,ctrl)+fraction(cx+(small?17:22),'K₂','s',small?24:32,ctrl):
+  label(cx,small?62:66,'K',mathSize+5,ctrl);
+ svg.setAttribute('viewBox','0 0 '+w+' '+h);
+ svg.setAttribute('aria-label','Unity negative feedback. E(s) = X(s) − Y(s). G(s) = '+(state.pi?'K + K₂/s':'K')+'. U(s) = G(s)E(s). P(s) = 1/['+den+']. Y(s) = P(s)U(s).');
+ svg.innerHTML=`<defs><marker id="loopArrow" viewBox="0 0 9 8" refX="8.7" refY="4" markerWidth="9" markerHeight="8" markerUnits="userSpaceOnUse" orient="auto"><path d="M0 0L9 4L0 8Z" fill="${ink}"/></marker></defs>
+  ${block(a,'Controller G(s)',ctrl,'#edf4ff')}${controller}
+  ${block(b,'Plant P(s)',plant,'#eaf8f4')}${fraction(px,'1',den,small?61:87,plant)}
+  <circle cx="${sum}" cy="${y}" r="${r}" fill="white" stroke="${ink}" stroke-width="1.8"/>
+  ${label(sum,y+(small?5:6),'Σ',small?15:20,ink,'normal')}
+  ${arrow('M3 '+y+'H'+(sum-r))}${label((sum-r)/2,y-16,'X(s)')}
+  ${label(sum-r-6,y-5,'+',small?14:17,ink,'normal')}
+  ${arrow('M'+(sum+r)+' '+y+'H'+a)}${label(a-gap/2,y-10,'E(s)')}
+  ${arrow('M'+(a+bw)+' '+y+'H'+b)}${label(b-gap/2,y-10,'U(s)')}
+  ${arrow('M'+end+' '+y+'H'+(w-3))}${label((end+w)/2,y-10,'Y(s)')}
+  <circle cx="${tap}" cy="${y}" r="3.5" fill="${ink}"/>
+  ${arrow('M'+tap+' '+y+'V'+(h-13)+'H'+sum+'V'+(y+r))}
+  ${label(sum-12,y+r+13,'−',19,ink,'normal')}
+  <path d="M${sum+(tight?25:39)} ${h-17}l-9 4 9 4Z" fill="${ink}"/>
+  <rect x="${w/2-(small?59:72)}" y="${h-21}" width="${small?118:144}" height="18" fill="white"/>
+  <text x="${w/2}" y="${h-8}" font-size="${small?12:14}" font-weight="550" text-anchor="middle" fill="${ink}">Unity feedback</text>`;
+}
+function setup(){
+ for(const id of ['explorer','inputType','planeTools'])$(id).hidden=loop;
+ for(const id of ['feedback','unit','locusTools'])$(id).hidden=!loop;
+ pressed('exploreTab',!loop);pressed('loopTab',loop);
+ $('span').value=state.span;
+ if(loop){
+  const first=state.plant==='first';
+  $('plant').value=state.plant;$('pi').checked=state.pi;$('locus').checked=state.locus;
+  drawLoop();
+  $('locusKey').textContent=state.pi?'Vary K · fixed K₂':'Vary K';
+  configure('k',first?-5:-12,first?20:64,.1);
+  configure('i',-20,40,.1,!state.pi);
+ }else{
+  const real=state.model==='real',repeat=state.model==='repeat';
+  $('model').value=state.model;$('zeroOn').checked=state.zeroOn;
+  $('al').textContent=real?'Real pole p₁':'Real part σ';
+  $('bl').innerHTML=real?'Real pole p₂':'Frequency ω<sub>d</sub>';
+  
+  configure('a',-5,3,.05,repeat);
+  configure('b',real?-5:0,real?3:10,.05);
+  configure('z',-5,3,.05,!state.zeroOn);
+  $('snapJ').disabled=repeat;$('snapR').disabled=real;
+ }
+ render();
+}
+function render(){
+ for(const id of loop?['k','i']:['a','b','z']){
+  const slider=$(id);slider.value=state[id];
+  slider.style.setProperty('--fill',100*(state[id]-slider.min)/(slider.max-slider.min)+'%');
+  if(document.activeElement!==$(id+'n'))$(id+'n').value=state[id];
+ }
+ pressed('step',!state.impulse);pressed('impulse',state.impulse);
+ pressed('fit',state.fit);$('fit').textContent=state.fit?'Full view':'Fit poles';
+ pressed('piA',state.pi&&state.k===4&&state.i===2);
+ pressed('piB',state.pi&&state.k===2&&state.i===-12);
+ model=system();readouts(model);drawPlane(model);drawResponse(model);
+}
+function quantize(id,v){
+ const r=$(id);
+ return +clamp(Math.round(v/(+r.step))*r.step,+r.min,+r.max).toFixed(3);
+}
+for(const id of ['a','b','z','k','i']){
+ $(id).oninput=e=>{state[id]=+e.target.value;render()};
+ const field=$(id+'n');
+ field.oninput=()=>{
+  if(field.value!==''&&field.validity.valid){state[id]=quantize(id,+field.value);render()}
+ };
+ field.onchange=()=>{if(field.value!=='')state[id]=quantize(id,+field.value);field.value=state[id];render()};
+ field.onblur=()=>{field.value=state[id]};
+ field.onkeydown=e=>{if(e.key==='Enter')field.blur()};
+}
+function switchMode(v){loop=v;state=loop?feedback:explorer;drag=null;setup()}
+$('exploreTab').onclick=()=>switchMode(false);$('loopTab').onclick=()=>switchMode(true);
+$('reset').onclick=()=>{if(loop)feedback=B();else explorer=A();switchMode(loop)};
+$('guide').onclick=()=>$('help').showModal();
+$('model').onchange=e=>{
+ state.model=e.target.value;
+ [state.a,state.b]=({pair:[-.8,4],real:[-1,-3],repeat:[0,4]})[state.model];setup();
+};
+$('plant').onchange=e=>{
+ state.plant=e.target.value;
+ if(!state.pi)state.k=state.plant==='first'?3:32;
+ else state.k=clamp(state.k,state.plant==='first'?-5:-12,state.plant==='first'?20:64);
+ setup();
+};
+for(const id of ['zeroOn','pi','locus','env'])$(id).onchange=e=>{state[id]=e.target.checked;setup()};
+$('step').onclick=()=>{state.impulse=false;render()};$('impulse').onclick=()=>{state.impulse=true;render()};
+$('span').onchange=e=>{state.span=+e.target.value;render()};
+$('snapJ').onclick=()=>{state.a=0;if(state.model==='real')state.b=0;render()};
+$('snapR').onclick=()=>{state.b=0;render()};
+$('fit').onclick=()=>{state.fit=!state.fit;render()};
+$('piA').onclick=()=>{Object.assign(state,{pi:true,k:4,i:2});setup()};
+$('piB').onclick=()=>{Object.assign(state,{pi:true,k:2,i:-12});setup()};
+const plane=$('plane');
+function point(e){const b=plane.getBoundingClientRect();return [e.clientX-b.left,e.clientY-b.top]}
+function hit(e){
+ const [x,y]=point(e);
+ return planeMap.targets.map(v=>({...v,dist:Math.hypot(x-v.x,y-v.y)})).filter(v=>v.dist<24).sort((a,b)=>a.dist-b.dist)[0];
+}
+plane.onpointerdown=e=>{
+ if(loop||e.button!==0)return;
+ const target=hit(e);if(!target)return;
+ const [x,y]=point(e);
+ drag={id:e.pointerId,key:target.key,dx:x-target.x,dy:y-target.y};
+ plane.setPointerCapture(e.pointerId);plane.style.cursor='grabbing';e.preventDefault();
+};
+plane.onpointermove=e=>{
+ if(loop){plane.style.cursor='default';return}
+ if(!drag){plane.style.cursor=hit(e)?'grab':'default';return}
+ if(drag.id!==e.pointerId)return;
+ const [x,y]=point(e),{L,R,U,V,lo,hi,top,X,Y}=planeMap;
+ const r=abs(x-drag.dx-X(0))<5?0:lo+(hi-lo)*(x-drag.dx-L)/(R-L);
+ const j=abs(y-drag.dy-Y(0))<5?0:abs(top-2*top*(y-drag.dy-U)/(V-U));
+ if(drag.key==='pole'){
+  if(state.model!=='repeat')state.a=quantize('a',r);
+  state.b=quantize('b',j);
+ }else state[drag.key]=quantize(drag.key,r);
+ render();
+};
+plane.onlostpointercapture=plane.onpointercancel=plane.onpointerup=()=>{drag=null;plane.style.cursor='default'};
+$('response').onpointermove=$('response').onpointerdown=inspect;
+$('response').onpointerleave=()=>{$('probe').innerHTML=''};
+setup();
+if(typeof ResizeObserver!=='undefined'){
+ const resize=new ResizeObserver(()=>{if(loop)drawLoop();drawPlane(model);drawResponse(model)});
+ resize.observe(document.querySelector('.graph'));
+}else window.addEventListener('resize',()=>{if(loop)drawLoop();render()});
+</script>
+</body>
+</html>
