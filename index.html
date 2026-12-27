@@ -149,34 +149,17 @@
       justify-content: space-between;
     }
 
-    .filter-group {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-    }
-
-    .filter-btn {
-      appearance: none;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--muted);
+    .status-summary {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
       font-size: 0.86rem;
       font-weight: 600;
-      padding: 0.42rem 0.9rem;
+      color: var(--navy);
+      background: var(--live-bg);
+      border: 1px solid var(--live-border);
+      padding: 0.38rem 0.9rem;
       border-radius: 999px;
-      cursor: pointer;
-      transition: all 0.16s ease;
-    }
-
-    .filter-btn:hover {
-      border-color: var(--accent);
-      color: var(--accent);
-    }
-
-    .filter-btn.active {
-      background: var(--navy);
-      border-color: var(--navy);
-      color: #ffffff;
     }
 
     .module-jump {
@@ -255,10 +238,6 @@
       scroll-margin-top: 5.5rem;
     }
 
-    .module-section.hidden {
-      display: none;
-    }
-
     .module-header {
       display: flex;
       flex-wrap: wrap;
@@ -286,10 +265,6 @@
       background: var(--navy);
       padding: 0.22rem 0.6rem;
       border-radius: 6px;
-    }
-
-    .module-section.is-planned .module-num {
-      background: #64748b;
     }
 
     .module-header h2 {
@@ -334,16 +309,6 @@
       border-top-color: var(--live);
     }
 
-    .card.coming-soon {
-      background: #fcfdff;
-      border: 1.5px dashed #cbd5e1;
-      box-shadow: none;
-    }
-
-    .card.hidden {
-      display: none;
-    }
-
     .card-top {
       display: flex;
       align-items: center;
@@ -370,12 +335,6 @@
       border: 1px solid var(--live-border);
     }
 
-    .badge-soon {
-      background: var(--soon-bg);
-      color: var(--soon-text);
-      border: 1px solid #e2e8f0;
-    }
-
     .usage-tag {
       font-size: 0.76rem;
       font-weight: 600;
@@ -388,10 +347,6 @@
       color: var(--text);
       margin-bottom: 0.5rem;
       line-height: 1.35;
-    }
-
-    .card.coming-soon h3 {
-      color: #334155;
     }
 
     .card p {
@@ -449,22 +404,6 @@
       transform: scale(0.99);
     }
 
-    .btn-disabled {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 100%;
-      background: var(--soon-bg);
-      color: #94a3b8;
-      font-size: 0.85rem;
-      font-weight: 600;
-      padding: 0.52rem 1rem;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      cursor: not-allowed;
-      user-select: none;
-    }
-
     footer {
       background: var(--surface);
       border-top: 1px solid var(--border);
@@ -506,8 +445,8 @@
         Browser-based visual laboratories for lectures, weekly 50-minute active discussion sessions, and self-paced concept exploration. Zero installation required &mdash; works on laptops, tablets, and phones.
       </p>
       <div class="hero-stats">
-        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">10 Live Demos</span></span>
-        <span class="stat-pill">7 Course Modules (Weeks 1&ndash;15)</span>
+        <span class="stat-pill"><span class="pulse-dot"></span> <span id="live-count-label">11 Live Demos</span></span>
+        <span class="stat-pill">All 7 Course Modules Live (Weeks 1&ndash;15)</span>
         <span class="stat-pill">Textbook Alignment: Lathi &amp; Green, 2nd Ed.</span>
       </div>
     </div>
@@ -515,11 +454,7 @@
 
   <div class="toolbar-wrap">
     <div class="toolbar">
-      <div class="filter-group" role="tablist" aria-label="Filter demos by status">
-        <button class="filter-btn active" data-filter="all" type="button">All Modules</button>
-        <button class="filter-btn" data-filter="live" type="button">Live Now (<span id="btn-live-count">10</span>)</button>
-        <button class="filter-btn" data-filter="coming-soon" type="button">Coming Soon</button>
-      </div>
+      <span class="status-summary"><span class="pulse-dot"></span> All 7 Modules Live &bull; <span id="btn-live-count">11</span> Interactive Labs</span>
       <nav class="module-jump" aria-label="Jump to module">
         <span>Jump to:</span>
         <a class="jump-link has-live" href="#module-1">M1</a>
@@ -528,7 +463,7 @@
         <a class="jump-link has-live" href="#module-4">M4</a>
         <a class="jump-link has-live" href="#module-5">M5</a>
         <a class="jump-link has-live" href="#module-6">M6</a>
-        <a class="jump-link" href="#module-7">M7</a>
+        <a class="jump-link has-live" href="#module-7">M7</a>
       </nav>
     </div>
   </div>
@@ -540,21 +475,9 @@
       <span>Convolution: <span class="math-chip">y(t) = x(t) * h(t)</span></span>
       <span>ODE: <span class="math-chip">Q(D)y(t) = P(D)x(t)</span></span>
       <span>Roots / Poles: <span class="math-chip">&lambda;<sub>i</sub> &rarr; p<sub>i</sub></span></span>
-      <span>DT Signals: <span class="math-chip">x[n], y[n]</span></span>
-      <span>Transforms: <span class="math-chip">X(&omega;), H(j&omega;), H(s)</span></span>
+      <span>DT Signals: <span class="math-chip">x[n], y[n], h[n]</span></span>
+      <span>Transforms: <span class="math-chip">X(&omega;), H(j&omega;), H(s), H(z)</span></span>
     </div>
-
-    <!-- =====================================================================
-         HOW TO ACTIVATE A FUTURE DEMO LATER (10-second update):
-         1. Remove `is-planned` from the parent <section> if it now has a live demo.
-         2. Change `<article class="card coming-soon" data-status="coming-soon">`
-            to `<article class="card live" data-status="live">`.
-         3. Change the badge to `<span class="badge badge-live"><span class="pulse-dot"></span> Live</span>`.
-         4. Replace `<span class="btn-disabled">Coming Soon</span>` with:
-            `<a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/YOUR-FILE.html" target="_blank" rel="noopener">Launch Demo &rarr;</a>`
-         5. Add `has-live` to the matching M# jump link in the toolbar above.
-         The live demo counters update automatically via JavaScript.
-         ===================================================================== -->
 
     <!-- MODULE 1 (LIVE) -->
     <section class="module-section" id="module-1">
@@ -868,8 +791,8 @@
       </div>
     </section>
 
-    <!-- MODULE 7 -->
-    <section class="module-section is-planned" id="module-7">
+    <!-- MODULE 7 (LIVE) -->
+    <section class="module-section" id="module-7">
       <div class="module-header">
         <div class="module-title-wrap">
           <span class="module-num">Module 7</span>
@@ -878,24 +801,26 @@
         <span class="module-weeks">Week 15 &bull; Lectures 25&ndash;26</span>
       </div>
       <div class="cards-grid">
-        <article class="card coming-soon" data-status="coming-soon">
+        <article class="card live" data-status="live">
           <div>
             <div class="card-top">
-              <span class="badge badge-soon">Planned</span>
+              <span class="badge badge-live"><span class="pulse-dot"></span> Live</span>
               <span class="usage-tag">Lectures 25&ndash;26 &bull; Week 15 Discussion</span>
             </div>
-            <h3>Discrete-Time Bridge &amp; FIR Filter Explorer</h3>
+            <h3>Discrete-Time Systems: s &harr; z Pole Bridge &amp; Kaiser FIR Filter Lab</h3>
             <p>
-              Connect continuous sampling x[n] = x(nT<sub>s</sub>) to discrete-time sequences, Z-transform concepts, and Kaiser window FIR filtering as a direct bridge to ECE 4131 (DSP).
+              Drag continuous poles on the s-plane to see p<sub>i</sub> = e<sup>s<sub>i</sub>T<sub>s</sub></sup> map onto the z-plane unit circle with aliasing alerts, then design Kaiser-window FIR filters and compare linear-phase pulse response against a 4th-order Butterworth IIR.
             </p>
             <div class="card-tags">
-              <span class="topic-pill">x[n] = x(nT<sub>s</sub>)</span>
-              <span class="topic-pill">FIR Filtering</span>
-              <span class="topic-pill">Bridge to DSP</span>
+              <span class="topic-pill">s &harr; z Unit Circle</span>
+              <span class="topic-pill">Kaiser FIR</span>
+              <span class="topic-pill">FIR vs. Butterworth IIR</span>
             </div>
           </div>
           <div class="card-actions">
-            <span class="btn-disabled" aria-disabled="true">Coming Soon</span>
+            <a class="btn-launch" href="https://liangzh-uconn.github.io/ece3101-demos/m7-discrete-fir.html" target="_blank" rel="noopener">
+              Launch Demo &rarr;
+            </a>
           </div>
         </article>
       </div>
@@ -910,37 +835,11 @@
 
   <script>
     (function () {
-      const buttons = document.querySelectorAll('.filter-btn');
-      const cards = document.querySelectorAll('.card');
-      const sections = document.querySelectorAll('.module-section');
-
-      // Auto-update live demo counters so future edits require zero JS changes
       const liveTotal = document.querySelectorAll('.card[data-status="live"]').length;
       const heroCount = document.getElementById('live-count-label');
       const btnCount = document.getElementById('btn-live-count');
       if (heroCount) heroCount.textContent = liveTotal + (liveTotal === 1 ? ' Live Demo' : ' Live Demos');
       if (btnCount) btnCount.textContent = liveTotal;
-
-      function applyFilter(filter) {
-        cards.forEach(function (card) {
-          const status = card.getAttribute('data-status');
-          const visible = filter === 'all' || status === filter;
-          card.classList.toggle('hidden', !visible);
-        });
-
-        sections.forEach(function (section) {
-          const visibleCards = section.querySelectorAll('.card:not(.hidden)').length;
-          section.classList.toggle('hidden', visibleCards === 0);
-        });
-      }
-
-      buttons.forEach(function (btn) {
-        btn.addEventListener('click', function () {
-          buttons.forEach(function (b) { b.classList.remove('active'); });
-          btn.classList.add('active');
-          applyFilter(btn.getAttribute('data-filter'));
-        });
-      });
     })();
   </script>
 </body>
